@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単語カード</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --text:#1f2937; --muted:#5b6475; --line:#d9deea;
+  --primary:#2f5bd8; --primary-d:#2347b0; --ok:#1b7f4b; --ok-bg:#e6f5ec; --ng:#c0392b; --ng-bg:#fdeceb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;line-height:1.6;overflow-x:hidden}
+.app{max-width:680px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.25rem;margin:8px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{flex:1 1 140px;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:12px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:600;min-height:48px}
+.seg small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.seg input:checked + span{border-color:var(--primary);background:#eaf0ff;color:var(--primary-d)}
+.seg input:focus-visible + span{outline:3px solid #9bb4ff}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid transparent;min-height:52px;padding:10px 16px;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:not(:disabled):hover{background:var(--primary-d)}
+.btn-sub{background:#fff;color:var(--text);border-color:var(--line)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-ng{background:var(--ng);color:#fff}
+.btn-danger{background:#fff;color:var(--ng);border-color:var(--ng)}
+button:focus-visible{outline:3px solid #9bb4ff;outline-offset:2px}
+.full{width:100%}
+.note{font-size:.9rem;color:var(--muted);margin:8px 0 0}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--ng-bg);color:var(--ng);font-weight:600}
+.msg:empty{display:none}
+.wrongcount{font-size:1.05rem}
+.wrongcount b{font-size:1.4rem;color:var(--ng)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:.78rem;background:#e8ecf6;color:#33405c;border-radius:999px;padding:3px 10px;font-weight:600}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:700}
+.stats .c{color:var(--ok)} .stats .w{color:var(--ng)}
+.bar{height:10px;background:#e3e8f3;border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar > div{height:100%;width:0;background:var(--primary);transition:width .25s}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;min-height:300px;padding:20px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;margin-bottom:14px;word-break:break-word}
+.card.back{border-color:var(--primary);background:#f7f9ff}
+.card.ok{border-color:var(--ok);background:var(--ok-bg)}
+.card.ng{border-color:var(--ng);background:var(--ng-bg)}
+.side{font-size:.78rem;font-weight:700;color:#fff;background:var(--muted);border-radius:6px;padding:2px 10px}
+.card.back .side{background:var(--primary)}
+.num{font-size:1rem;color:var(--muted);font-weight:700}
+.meaning{font-size:1.45rem;font-weight:700}
+.meaning.long{font-size:1.15rem;text-align:left}
+.spell{font-size:2.6rem;font-weight:800;color:var(--primary-d);letter-spacing:.02em;overflow-wrap:anywhere}
+.spell.long{font-size:1.9rem}
+.example{font-size:1.1rem;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+.example mark{background:none;color:var(--ng);font-weight:800}
+.hint{font-size:1rem;font-weight:700;color:var(--primary-d);background:#eaf0ff;border-radius:8px;padding:4px 12px}
+.verdict{font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stack{display:grid;gap:10px;margin-bottom:10px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.foot button{flex:1 1 150px;min-height:46px;font-size:.9rem}
+.result{text-align:center}
+.result .big{font-size:2.4rem;font-weight:800;color:var(--primary-d)}
+.result .row{display:flex;justify-content:center;gap:24px;font-size:1.1rem;font-weight:700;margin:12px 0 18px}
+.modal{position:fixed;inset:0;background:rgba(20,28,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-box{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}
+.modal-box p{margin:0 0 16px;font-weight:600}
+.modal-box .grid2{margin-bottom:0}
+[hidden]{display:none !important}
+@media (max-width:420px){.spell{font-size:2.1rem}.meaning{font-size:1.25rem}.card{min-height:260px}}
+@media (prefers-reduced-motion:reduce){.bar > div{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1><span id="app-title"></span> <span id="app-range" style="font-weight:600;color:var(--muted)"></span></h1>
+
+  <!-- 設定画面 -->
+  <section id="setup">
+    <div class="panel">
+      <h2>① カード形式</h2>
+      <div class="seg" id="seg-card"></div>
+    </div>
+    <div class="panel">
+      <h2>② 学習範囲</h2>
+      <div class="seg">
+        <label><input type="radio" name="scope" value="all" checked><span>全単語<small id="all-sub"></small></span></label>
+        <label><input type="radio" name="scope" value="wrong"><span>間違えた単語<small>間違いを押した単語のみ</small></span></label>
+      </div>
+      <p class="note wrongcount">現在の間違い単語：<b id="wrong-count">0</b> 語</p>
+    </div>
+    <div class="panel">
+      <h2>③ 出題順</h2>
+      <div class="seg">
+        <label><input type="radio" name="order" value="seq" checked><span>番号順<small id="seq-sub"></small></span></label>
+        <label><input type="radio" name="order" value="random"><span>ランダム<small>開始時にシャッフル</small></span></label>
+      </div>
+    </div>
+    <button class="btn-primary full" id="btn-start" type="button">学習を始める</button>
+    <div class="msg" id="setup-msg" role="alert" aria-live="assertive"></div>
+    <div style="margin-top:18px">
+      <button class="btn-danger full" id="btn-reset-wrong" type="button">間違いリストをリセット</button>
+      <p class="note" id="storage-note"></p>
+    </div>
+  </section>
+
+  <!-- 学習画面 -->
+  <section id="study" hidden>
+    <div class="meta" id="meta"></div>
+    <div class="stats">
+      <span id="progress-text"></span>
+      <span><span class="c" id="stat-ok">正解 0</span>　<span class="w" id="stat-ng">間違い 0</span></span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div id="bar-fill"></div></div>
+
+    <div class="card" id="card" aria-live="polite"></div>
+
+    <div class="stack">
+      <button class="btn-primary" id="btn-reveal" type="button">答えを見る</button>
+    </div>
+    <div class="grid2">
+      <button class="btn-ok" id="btn-correct" type="button" disabled>◯ 正解</button>
+      <button class="btn-ng" id="btn-wrong" type="button" disabled>✕ 間違い</button>
+    </div>
+    <div class="foot">
+      <button class="btn-sub" id="btn-restart" type="button">最初からやり直す</button>
+      <button class="btn-danger" id="btn-home" type="button">■ 中断して設定に戻る</button>
+    </div>
+  </section>
+
+  <!-- 確認ダイアログ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+      <p id="modal-msg"></p>
+      <div class="grid2">
+        <button class="btn-sub" id="modal-no" type="button">キャンセル</button>
+        <button class="btn-primary" id="modal-yes" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <section id="result" hidden>
+    <div class="panel result">
+      <h2>学習結果</h2>
+      <div class="big" id="res-rate"></div>
+      <div class="row">
+        <span>出題数 <span id="res-total"></span></span>
+        <span style="color:var(--ok)">正解 <span id="res-ok"></span></span>
+        <span style="color:var(--ng)">間違い <span id="res-ng"></span></span>
+      </div>
+      <div class="stack">
+        <button class="btn-primary" id="res-again" type="button">もう一度挑戦する</button>
+        <button class="btn-ng" id="res-wrong" type="button">間違えた単語だけで挑戦する</button>
+        <button class="btn-sub" id="res-home" type="button">設定画面に戻る</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ===== CONFIG_START（セットごとに書き換える） ===== */
+const CONFIG = {
+  title: "政経用語カード",
+  range: "",
+  storageKey: "vocab_seikei_wrong_v1",
+  modes: ["normal", "reverse"],
+  termLabel: "用語"
+};
+/* ===== CONFIG_END ===== */
+
+/* ===== DATA_START（number/word/meaning は必須。example と targetInExample は cloze を使うときだけ必須） ===== */
+const WORDS = [
+  {"number": 1, "word": "アイルランド独立戦争", "meaning": "1919〜1921年。イギリスからの独立を求めるアイルランド側とイギリスの間で起きた戦争。　補足：年号はプリントの記載どおり。"},
+  {"number": 2, "word": "ルール占領", "meaning": "1923〜1925年。フランス・ベルギーがドイツの賠償問題を背景にルール地方を占領した。ドイツの反発と経済混乱を深めた。"},
+  {"number": 3, "word": "ハイパーインフレーション", "meaning": "物価が急激に上がり、通貨の価値が大きく下がること。ドイツでは1923年に深刻化し、生活不安を広げた。"},
+  {"number": 4, "word": "ワイマール共和国", "meaning": "1919年に成立した第一次世界大戦後のドイツ共和国。ワイマール憲法のもとで議会制民主主義を採用した。"},
+  {"number": 5, "word": "社会権", "meaning": "人々が人間らしい生活を送るため、国家に生活保障などを求める権利。ワイマール憲法で明文化された。"},
+  {"number": 6, "word": "女性普通選挙", "meaning": "女性にも選挙権を認めること。第一次世界大戦後、ドイツなどで実現した。"},
+  {"number": 7, "word": "ロカルノ条約", "meaning": "1925年にドイツなどが結んだ西ヨーロッパの安全保障に関する条約。ドイツが国際社会へ復帰するきっかけとなり、国際連盟加盟は1926年。"},
+  {"number": 8, "word": "ファシスト党", "meaning": "ムッソリーニが率いたイタリアのファシズム政党。社会不安や反社会主義感情を背景に勢力を伸ばした。"},
+  {"number": 9, "word": "ムッソリーニ", "meaning": "イタリアのファシスト党指導者。1922年のローマ進軍を背景に政権を握った。"},
+  {"number": 10, "word": "ローマ進軍", "meaning": "1922年、ムッソリーニ率いるファシスト党が行った示威行動。国王がムッソリーニに組閣を命じ、ファシスト政権成立につながった。"},
+  {"number": 11, "word": "債務国から債権国へ", "meaning": "第一次世界大戦中に連合国へ資金・物資を供給したアメリカが、他国に貸し付ける側へと立場を変えたこと。"},
+  {"number": 12, "word": "大衆消費社会", "meaning": "大量生産された商品を多くの人が購入・消費する社会。1920年代のアメリカでは自動車などが普及した。　補足：プリントの例示欄は未記入のため、自動車を代表例として補足。"},
+  {"number": 13, "word": "天皇機関説", "meaning": "美濃部達吉が唱えた憲法学説。天皇を国家統治権の主体そのものではなく、国家の機関として位置づける考え方。"},
+  {"number": 14, "word": "民本主義", "meaning": "吉野作造が唱えた考え方。政治は民衆の幸福・利益を目的とし、民意を尊重すべきだとする。主権在民の民主主義とは区別する。"},
+  {"number": 15, "word": "普選運動", "meaning": "普通選挙の実現・選挙権拡大を求める運動。大正デモクラシーの中で高まった。"},
+  {"number": 16, "word": "普通選挙法", "meaning": "1925年制定。選挙権を一定年齢以上のすべての男性に広げた。女性にはまだ選挙権がなかった。"},
+  {"number": 17, "word": "治安維持法", "meaning": "1925年制定。国体の変革や私有財産制度の否定を目指す運動などを取り締まる法律。"},
+  {"number": 18, "word": "大戦景気", "meaning": "第一次世界大戦中、日本の輸出や生産が伸びて好景気となったこと。"},
+  {"number": 19, "word": "戦後恐慌", "meaning": "第一次世界大戦後、日本で景気が急速に悪化したこと。大戦景気の反動などで企業や銀行が苦しくなった。"},
+  {"number": 20, "word": "関東大震災", "meaning": "1923年9月1日に発生した大地震。東京・横浜などに大きな被害を与えた。"},
+  {"number": 21, "word": "金融恐慌", "meaning": "1927年に日本で起きた銀行・金融機関の信用不安と取り付け騒ぎ。"},
+  {"number": 22, "word": "世界恐慌", "meaning": "1929年のニューヨーク株式市場の暴落をきっかけに、世界各国へ広がった深刻な経済不況。"},
+  {"number": 23, "word": "ウォール街の株価大暴落", "meaning": "1929年、ニューヨークのウォール街にある株式市場で株価が急落したこと。世界恐慌のきっかけとなった。"},
+  {"number": 24, "word": "フランクリン・ローズヴェルト", "meaning": "世界恐慌期のアメリカ大統領。民主党に所属し、ニューディール政策を進めた。"},
+  {"number": 25, "word": "民主党", "meaning": "フランクリン・ローズヴェルトが所属していたアメリカの政党。"},
+  {"number": 26, "word": "ニューディール政策", "meaning": "ローズヴェルト政権が進めた不況対策。公共事業や制度改革を通じて、雇用と需要を支えようとした。"},
+  {"number": 27, "word": "TVA", "meaning": "テネシー川流域開発公社。アメリカのニューディール政策の一環として、大規模公共事業や地域開発を進めた。"},
+  {"number": 28, "word": "スターリング・ブロック", "meaning": "1932年のオタワ会議などを通じて形成された、イギリスとポンド圏を中心とする経済圏。"},
+  {"number": 29, "word": "ブロック経済", "meaning": "関税などで特定の国・地域の経済圏を囲い込み、域外との取引を制限する政策。世界経済の分断を進めた。"},
+  {"number": 30, "word": "計画経済", "meaning": "政府が生産や分配などの経済活動を計画・管理する仕組み。ソ連は資本主義国とは異なる計画経済を進めた。"},
+  {"number": 31, "word": "レーニン", "meaning": "ロシア革命後のソ連を指導した人物。1924年に死去した。"},
+  {"number": 32, "word": "スターリン", "meaning": "レーニン死後に権力を強めたソ連の指導者。1928年から五カ年計画を推進した。"},
+  {"number": 33, "word": "トロツキー", "meaning": "ロシア革命の指導者の一人。スターリンと対立して国外へ追われ、亡命先で暗殺された。"},
+  {"number": 34, "word": "五カ年計画", "meaning": "ソ連が1928年から進めた経済計画。重工業などの生産拡大を国家主導で目指した。"},
+  {"number": 35, "word": "効用", "meaning": "消費者が商品やサービスを消費することで得る主観的な満足。"},
+  {"number": 36, "word": "労働価値説", "meaning": "商品の価値は、その生産に投じられた労働量によって決まると考える説。近代経済学の限界効用説が批判した。"},
+  {"number": 37, "word": "限界効用説", "meaning": "商品の価値は、消費者が感じる主観的な満足（効用）によって決まると考える説。"},
+  {"number": 38, "word": "ケインズ学派", "meaning": "景気が悪いときには政府が経済に介入し、有効需要や雇用を支えるべきだと考える経済学の流れ。"},
+  {"number": 39, "word": "ケインズ", "meaning": "有効需要の重要性を説き、政府の積極的な経済政策を主張したイギリスの経済学者。"},
+  {"number": 40, "word": "『雇用・利子および貨幣の一般理論』", "meaning": "ケインズの代表的著書。需要不足や失業、政府の経済政策の役割を論じた。"},
+  {"number": 41, "word": "自由放任主義", "meaning": "政府の介入をできるだけ抑え、市場の自由な働きに経済を任せる考え方。"},
+  {"number": 42, "word": "有効需要", "meaning": "購買力を伴った需要。実際に商品やサービスを購入できる需要を指す。"},
+  {"number": 43, "word": "完全雇用", "meaning": "働く意思と能力のある人が、失業せずに仕事につける状態を目指す考え方。"},
+  {"number": 44, "word": "夜警国家", "meaning": "政府の役割を治安維持や国防など必要最小限にとどめる国家観。"},
+  {"number": 45, "word": "小さな政府", "meaning": "政府の役割や支出をできるだけ小さくする考え方。夜警国家の説明に使われる。"},
+  {"number": 46, "word": "福祉国家", "meaning": "政府が社会保障や公共サービスを通じて、人々の生活を積極的に支える国家。"},
+  {"number": 47, "word": "ファシズム", "meaning": "個人の自由や議会政治より国家・民族の一体性と強い指導者を優先し、反対勢力を抑圧する権威主義的な政治運動。"},
+  {"number": 48, "word": "神話による国民の統合", "meaning": "共通の歴史・民族・国家の物語を強調し、人々を一つの国民としてまとめようとすること。ファシズムの説明に登場する。"},
+  {"number": 49, "word": "統制経済", "meaning": "国家が生産・価格・労働などに強く関与し、経済活動を管理する仕組み。"},
+  {"number": 50, "word": "フィウメ併合", "meaning": "1924年、イタリアがフィウメを併合したこと。"},
+  {"number": 51, "word": "アルバニア保護国化", "meaning": "1927年、イタリアがアルバニアを保護国としたこと。1939年に併合した。"},
+  {"number": 52, "word": "ファシスト党の一党独裁", "meaning": "1928年、イタリアでファシスト党による一党独裁体制が確立したこと。"},
+  {"number": 53, "word": "ラテラノ条約", "meaning": "1929年にイタリア政府とローマ教皇庁が結んだ条約。両者の対立を解消し、関係を正常化した。"},
+  {"number": 54, "word": "ローマ教皇庁", "meaning": "カトリック教会の中心的な統治機関。ラテラノ条約でイタリア政府と和解した。"},
+  {"number": 55, "word": "エチオピア侵攻", "meaning": "1935年にイタリアがエチオピアへの侵略を開始したこと。国際連盟の制裁でも止められなかった。"},
+  {"number": 56, "word": "国際連盟", "meaning": "1920年に設立された国際平和維持を目指す機関。ヴェルサイユ条約に基づき、国際協調を進めようとした。"},
+  {"number": 57, "word": "ヴェルサイユ条約", "meaning": "第一次世界大戦後、ドイツなどとの講和のために結ばれた条約。国際連盟設立の基礎となった。"},
+  {"number": 58, "word": "国際協調主義", "meaning": "国どうしが話し合いや協力を通じて国際問題を解決し、平和を維持しようとする考え方。"},
+  {"number": 59, "word": "全会一致原則", "meaning": "国際連盟の重要な決定で、原則として全会一致を必要とした仕組み。迅速な対応を難しくした。"},
+  {"number": 60, "word": "制裁手段の不備", "meaning": "国際連盟には侵略国を確実に止める強制力・実効的な制裁手段が不足していたこと。"},
+  {"number": 61, "word": "アメリカの不参加", "meaning": "アメリカが国際連盟に参加しなかったこと。国際連盟の影響力を弱めた要因の一つ。　補足：写真では3つ目の手書きが確認できないため、一般的な補足候補として収録。授業の指定語句を優先。"},
+  {"number": 62, "word": "国家社会主義ドイツ労働者党", "meaning": "1920年に成立したナチスの正式名称。ヒトラーが指導し、後に独裁体制を築いた。"},
+  {"number": 63, "word": "ミュンヘン一揆", "meaning": "1923年、ヒトラーらが起こした政権奪取の試み。失敗したが、後にナチスは党を再建した。"},
+  {"number": 64, "word": "ヒトラー内閣", "meaning": "1933年に成立した内閣。ヒトラーが首相となり、ナチス独裁への道が進んだ。"},
+  {"number": 65, "word": "国会議事堂放火事件", "meaning": "1933年のドイツ国会議事堂火災。ナチス政権はこれを利用して共産党などへの弾圧を強めた。"},
+  {"number": 66, "word": "全権委任法", "meaning": "1933年制定。政府に議会を通さず法律を制定する権限を与え、ナチス独裁を進めた法律。"},
+  {"number": 67, "word": "国際連盟脱退（ドイツ）", "meaning": "1933年、ヒトラー政権下のドイツが国際連盟から脱退したこと。"},
+  {"number": 68, "word": "ヒンデンブルク", "meaning": "ドイツ大統領。1934年に死去し、その後ヒトラーが大統領・首相などの権限をまとめた。"},
+  {"number": 69, "word": "総統", "meaning": "1934年、ヒトラーが大統領・首相・党首の権限を兼ねた際に用いた指導者の称号。"},
+  {"number": 70, "word": "ザール地方のドイツ復帰", "meaning": "1935年、ヴェルサイユ条約により国際連盟管理下にあったザール地方がドイツに復帰したこと。"},
+  {"number": 71, "word": "ラインラント進駐", "meaning": "1936年、ヒトラー政権が非武装地帯だったラインラントに軍を進めたこと。"},
+  {"number": 72, "word": "ローマ・ベルリン枢軸", "meaning": "1936年、ドイツとイタリアが接近して形成した協力関係。"},
+  {"number": 73, "word": "日独防共協定", "meaning": "1936年、日本とドイツが結んだ、共産主義インターナショナル（コミンテルン）に対抗する協定。"},
+  {"number": 74, "word": "日独伊防共協定", "meaning": "1937年、イタリアが加わって日本・ドイツ・イタリアの三国で結ばれた防共協定。"},
+  {"number": 75, "word": "オーストリア併合", "meaning": "1938年、ドイツがオーストリアを併合したこと。ドイツ語でアンシュルスともいう。"},
+  {"number": 76, "word": "ミュンヘン会談", "meaning": "1938年、英仏独伊の首脳がチェコスロヴァキアのズデーテン地方をめぐって協議した会談。"},
+  {"number": 77, "word": "宥和政策", "meaning": "相手国との戦争を避けるため、侵略的な要求にも譲歩して衝突を回避しようとする政策。ミュンヘン会談で英仏がとった。"},
+  {"number": 78, "word": "ズデーテン地方", "meaning": "チェコスロヴァキア北西部などに広がるドイツ系住民の多い地域。1938年のミュンヘン会談後、ドイツに割譲された。"},
+  {"number": 79, "word": "柳条湖事件", "meaning": "1931年、奉天郊外の柳条湖で満鉄線路が爆破された事件。日本軍が満州で軍事行動を拡大するきっかけとなった。"},
+  {"number": 80, "word": "満州事変", "meaning": "1931年の柳条湖事件をきっかけに、日本軍が満州で軍事行動を拡大した一連の出来事。"},
+  {"number": 81, "word": "満州国", "meaning": "1932年、日本が満州に建国した国家。国際連盟は独立国として認めなかった。"},
+  {"number": 82, "word": "溥儀", "meaning": "清朝最後の皇帝。満州国の執政となり、後に皇帝となった。"},
+  {"number": 83, "word": "犬養毅", "meaning": "満州国の承認に消極的だった当時の日本の首相。1932年の五・一五事件で暗殺された。"},
+  {"number": 84, "word": "五・一五事件", "meaning": "1932年、海軍青年将校らが犬養毅首相を暗殺した事件。政党政治の弱体化につながった。"},
+  {"number": 85, "word": "リットン調査団", "meaning": "満州事変後、国際連盟が実情調査のために派遣した調査団。日本の権益は認めても、満州国の独立は認めなかった。"},
+  {"number": 86, "word": "高橋是清", "meaning": "日本の蔵相。積極財政によって、世界恐慌からの回復を進めた。"},
+  {"number": 87, "word": "積極財政", "meaning": "政府が支出や公共事業などを増やして景気を支えようとする財政政策。プリントでは高橋是清蔵相の政策として登場する。"},
+  {"number": 88, "word": "美濃部達吉", "meaning": "天皇機関説を唱えた憲法学者。1935年にその学説が政治問題化した。"},
+  {"number": 89, "word": "天皇機関説事件", "meaning": "1935年、美濃部達吉の天皇機関説が攻撃され、政治問題となった事件。"},
+  {"number": 90, "word": "国体明徴声明", "meaning": "天皇機関説事件を受け、政府が国体についての立場を明らかにした声明。"},
+  {"number": 91, "word": "二・二六事件", "meaning": "1936年、陸軍の青年将校らが起こしたクーデタ未遂事件。鎮圧後も軍部の政治的発言力は強まった。"},
+  {"number": 92, "word": "盧溝橋事件", "meaning": "1937年7月、北京郊外の盧溝橋付近で起きた日中両軍の衝突。日中戦争の全面化につながった。"},
+  {"number": 93, "word": "日中戦争", "meaning": "1937年の盧溝橋事件をきっかけに全面化した日本と中国の戦争。日本側の想定に反して長期化した。"},
+  {"number": 94, "word": "西安事件", "meaning": "1936年12月、張学良が蒋介石を監禁した事件。抗日のために国民党と共産党が協力する方向へ進むきっかけとなった。"},
+  {"number": 95, "word": "蒋介石", "meaning": "中国国民党の指導者。西安事件で張学良に監禁された。"},
+  {"number": 96, "word": "張学良", "meaning": "西安事件で蒋介石を監禁し、抗日のための協力を求めた軍人。"},
+  {"number": 97, "word": "周恩来", "meaning": "中国共産党の指導者の一人。西安事件で蒋介石を説得し、抗日協力へ向かう動きを支えた。"},
+  {"number": 98, "word": "第二次国共合作", "meaning": "日中戦争の全面化を受け、国民党と共産党が抗日のために協力した体制。"},
+  {"number": 99, "word": "南京大虐殺", "meaning": "日中戦争中、日本軍が南京で行った大規模な殺害・暴行。中国で抗日運動が強まる背景となった。"},
+  {"number": 100, "word": "近衛文麿", "meaning": "1938年、東亜新秩序建設声明を出した日本の首相。"},
+  {"number": 101, "word": "東亜新秩序建設声明", "meaning": "1938年、近衛文麿首相が発表した、日本主導で東アジアの秩序をつくる構想を示す声明。"},
+  {"number": 102, "word": "汪兆銘政権", "meaning": "日本が中国に設けようとした傀儡政権。プリントは東亜新秩序声明後の展開として触れているが、成立年は記載していない。"},
+  {"number": 103, "word": "1918年", "meaning": "イギリスで選挙法改正。男性の普通選挙と女性の参政権が実現（当初、女性は男性と同条件ではない）。"},
+  {"number": 104, "word": "1919年", "meaning": "ワイマール共和国成立。アイルランド独立戦争が始まる（〜1921年）。"},
+  {"number": 105, "word": "1920年", "meaning": "ナチス（国家社会主義ドイツ労働者党）成立。国際連盟設立。"},
+  {"number": 106, "word": "1922年", "meaning": "イタリアでローマ進軍。ムッソリーニが政権を握る。"},
+  {"number": 107, "word": "1923年", "meaning": "ルール占領開始、ミュンヘン一揆失敗、ハイパーインフレーション。日本では関東大震災（9月1日）。"},
+  {"number": 108, "word": "1923〜1925年", "meaning": "フランス・ベルギーによるルール占領。"},
+  {"number": 109, "word": "1924年", "meaning": "レーニン死去。イタリアがフィウメを併合。"},
+  {"number": 110, "word": "1925年", "meaning": "ロカルノ条約。日本で普通選挙法と治安維持法が制定。"},
+  {"number": 111, "word": "1927年", "meaning": "イタリアがアルバニアを保護国化。日本で金融恐慌。"},
+  {"number": 112, "word": "1928年", "meaning": "イタリアでファシスト党の一党独裁確立。ソ連で五カ年計画開始。"},
+  {"number": 113, "word": "1929年", "meaning": "ニューヨーク株式市場の暴落をきっかけに世界恐慌。イタリアでラテラノ条約。"},
+  {"number": 114, "word": "1931年", "meaning": "柳条湖事件をきっかけに満州事変。"},
+  {"number": 115, "word": "1932年", "meaning": "満州国建国、五・一五事件。ドイツでナチスが第一党となる。"},
+  {"number": 116, "word": "1933年", "meaning": "ヒトラー内閣成立、全権委任法。ドイツが国際連盟脱退。日本も脱退を通告。アメリカでニューディール政策が始まる。"},
+  {"number": 117, "word": "1934年", "meaning": "ヒンデンブルク大統領死去後、ヒトラーが総統となる。"},
+  {"number": 118, "word": "1935年", "meaning": "イタリアがエチオピア侵攻。ザール地方がドイツに復帰。日本で天皇機関説事件・国体明徴声明。"},
+  {"number": 119, "word": "1936年", "meaning": "ドイツがラインラント進駐。ローマ・ベルリン枢軸。日独防共協定。日本で二・二六事件。12月に西安事件。"},
+  {"number": 120, "word": "1937年", "meaning": "日独伊防共協定。7月に盧溝橋事件、日中戦争が全面化。"},
+  {"number": 121, "word": "1938年", "meaning": "ドイツがオーストリア併合。ミュンヘン会談でズデーテン地方を割譲。日本で東亜新秩序建設声明。"},
+  {"number": 122, "word": "1939年", "meaning": "イタリアがアルバニアを併合。"}
+];
+/* ===== DATA_END ===== */
+
+const BY_NUM = {};
+WORDS.forEach(w => { BY_NUM[w.number] = w; });
+const SORTED = WORDS.map(w => w.number).sort((a,b)=>a-b);
+const BLANK = "＿＿＿＿＿";
+const MODE_INFO = {
+  normal:  {label:"通常カード（意味→答え）", sub:"意味を見てスペル・用語を答える"},
+  reverse: {label:"逆モード（単語→意味）",   sub:"単語を見て意味を答える"},
+  cloze:   {label:"例文穴埋めカード",         sub:"頭文字＋意味＋例文"}
+};
+
+/* ---------- 間違い単語リストの保存 ---------- */
+let memWrong = [];
+let storageOk = true;
+function loadWrong(){
+  try{
+    const raw = localStorage.getItem(CONFIG.storageKey);
+    if(raw){
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr)){
+        const seen = new Set();
+        memWrong = arr.filter(n => BY_NUM[n] && !seen.has(n) && seen.add(n));
+      }
+    }
+  }catch(e){ storageOk = false; }
+}
+function saveWrong(list){
+  memWrong = list.slice();
+  try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(memWrong)); }
+  catch(e){ storageOk = false; updateSetup(); }
+}
+function addWrong(n){
+  if(!memWrong.includes(n)) saveWrong(memWrong.concat(n).sort((a,b)=>a-b));
+}
+function removeWrong(n){
+  if(memWrong.includes(n)) saveWrong(memWrong.filter(x => x !== n));
+}
+
+/* ---------- ユーティリティ ---------- */
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function findTarget(w){
+  if(!w.example || !w.targetInExample) return null;
+  const t = w.targetInExample;
+  const re = new RegExp("(^|[^A-Za-z])(" + escRe(t) + ")(?![A-Za-z])");
+  const m = re.exec(w.example);
+  if(m) return { start: m.index + m[1].length, end: m.index + m[1].length + t.length };
+  const i = w.example.indexOf(t);
+  return i >= 0 ? { start:i, end:i + t.length } : null;
+}
+function maskedExample(w){
+  const p = findTarget(w);
+  if(!p) return esc(w.example || "");
+  return esc(w.example.slice(0,p.start)) + '<span aria-label="空欄">' + BLANK + '</span>' + esc(w.example.slice(p.end));
+}
+function highlightedExample(w){
+  const p = findTarget(w);
+  if(!p) return esc(w.example || "");
+  return esc(w.example.slice(0,p.start)) + "<mark>" + esc(w.example.slice(p.start,p.end)) + "</mark>" + esc(w.example.slice(p.end));
+}
+function shuffle(a){
+  const r = a.slice();
+  for(let i=r.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [r[i],r[j]] = [r[j],r[i]];
+  }
+  return r;
+}
+function getSettings(){
+  const v = name => document.querySelector('input[name="'+name+'"]:checked').value;
+  return { card:v("card"), scope:v("scope"), order:v("order") };
+}
+const LABEL = {
+  scope:{all:"全単語", wrong:"間違えた単語"},
+  order:{seq:"番号順", random:"ランダム"}
+};
+function longCls(s, n){ return s.length > n ? " long" : ""; }
+
+/* ---------- 画面切替 ---------- */
+function show(name){
+  ["setup","study","result"].forEach(id => { $(id).hidden = (id !== name); });
+  window.scrollTo(0,0);
+}
+function updateSetup(){
+  $("wrong-count").textContent = memWrong.length;
+  $("storage-note").textContent = storageOk
+    ? "間違い単語はこのブラウザに保存され、再読み込み後も残ります。"
+    : "このブラウザでは保存機能が使えないため、ページを開いている間だけ記録されます。";
+}
+function buildSetup(){
+  document.title = CONFIG.title + (CONFIG.range ? " " + CONFIG.range : "");
+  $("app-title").textContent = CONFIG.title;
+  $("app-range").textContent = CONFIG.range;
+  const first = SORTED[0], last = SORTED[SORTED.length-1];
+  $("all-sub").textContent = first + "〜" + last + "の" + WORDS.length + "語";
+  $("seq-sub").textContent = first + " → " + last;
+  $("seg-card").innerHTML = CONFIG.modes.map((m,i) =>
+    '<label><input type="radio" name="card" value="'+m+'"'+(i===0?' checked':'')+'><span>'+esc(MODE_INFO[m].label)+'<small>'+esc(MODE_INFO[m].sub)+'</small></span></label>'
+  ).join("");
+}
+
+/* ---------- 学習セッション ---------- */
+let S = null;
+function buildQueue(settings){
+  let nums = settings.scope === "all" ? SORTED.slice() : memWrong.slice();
+  nums = Array.from(new Set(nums)).sort((a,b)=>a-b);
+  if(settings.order === "random") nums = shuffle(nums);
+  return nums;
+}
+function startSession(settings){
+  const queue = buildQueue(settings);
+  if(settings.scope === "wrong" && queue.length === 0){
+    $("setup-msg").textContent = "現在、間違えた単語はありません";
+    show("setup");
+    return false;
+  }
+  $("setup-msg").textContent = "";
+  S = { settings, queue, idx:0, ok:0, ng:0, revealed:false, answered:null };
+  show("study");
+  renderStudy();
+  return true;
+}
+
+function renderStudy(){
+  const st = S.settings, total = S.queue.length;
+  const w = BY_NUM[S.queue[S.idx]];
+  $("meta").innerHTML = [MODE_INFO[st.card].label, LABEL.scope[st.scope], LABEL.order[st.order]]
+    .map(t => '<span class="tag">' + esc(t) + '</span>').join("");
+  $("progress-text").textContent = (S.idx + 1) + " / " + total;
+  $("stat-ok").textContent = "正解 " + S.ok;
+  $("stat-ng").textContent = "間違い " + S.ng;
+  const pct = Math.round(S.idx / total * 100);
+  $("bar-fill").style.width = pct + "%";
+  $("bar").setAttribute("aria-valuenow", pct);
+
+  const card = $("card");
+  card.className = "card" + (S.revealed ? " back" : "") + (S.answered === "ok" ? " ok" : "") + (S.answered === "ng" ? " ng" : "");
+  const num = '<div class="num">No. ' + w.number + '</div>';
+  const wordHtml = '<div class="spell'+longCls(w.word,16)+'">' + esc(w.word) + '</div>';
+  const meanHtml = '<div class="meaning'+longCls(w.meaning,36)+'">' + esc(w.meaning) + '</div>';
+  let h = "";
+  if(!S.revealed){
+    h += '<span class="side">表面</span>' + num;
+    if(st.card === "reverse"){
+      h += wordHtml;
+    }else{
+      h += meanHtml;
+      if(st.card === "cloze"){
+        h += '<div class="example">' + maskedExample(w) + '</div>';
+        h += '<div class="hint">頭文字：' + esc(w.word.charAt(0)) + '</div>';
+      }
+    }
+  }else{
+    h += '<span class="side">裏面</span>' + num;
+    if(st.card === "reverse"){
+      h += meanHtml;
+      h += '<div class="meaning" style="font-size:1rem;color:var(--muted)">' + esc(w.word) + '</div>';
+    }else{
+      h += wordHtml;
+      h += '<div class="meaning'+longCls(w.meaning,36)+'" style="font-size:1.1rem">' + esc(w.meaning) + '</div>';
+    }
+    if(w.example) h += '<div class="example">' + highlightedExample(w) + '</div>';
+    if(S.answered === "ok") h += '<div class="verdict" style="color:var(--ok)">◯ 正解として記録しました</div>';
+    if(S.answered === "ng") h += '<div class="verdict" style="color:var(--ng)">✕ 間違いとして記録しました</div>';
+  }
+  card.innerHTML = h;
+
+  const reveal = $("btn-reveal");
+  if(S.answered){
+    reveal.disabled = true; reveal.textContent = "答えを確認済み";
+  }else if(S.revealed){
+    reveal.disabled = false; reveal.textContent = "↩ 表面に戻る";
+  }else{
+    reveal.disabled = false; reveal.textContent = "答えを見る";
+  }
+  const canAnswer = S.revealed && !S.answered;
+  $("btn-correct").disabled = !canAnswer;
+  $("btn-wrong").disabled = !canAnswer;
+}
+
+function toggleReveal(){
+  if(!S || S.answered) return;
+  S.revealed = !S.revealed;
+  renderStudy();
+}
+function answer(isOk){
+  if(!S || !S.revealed || S.answered) return;
+  const n = S.queue[S.idx];
+  if(isOk){ S.ok++; removeWrong(n); S.answered = "ok"; }
+  else { S.ng++; addWrong(n); S.answered = "ng"; }
+  nextCard();
+}
+function nextCard(){
+  if(!S || !S.answered) return;
+  if(S.idx >= S.queue.length - 1){ showResult(); return; }
+  S.idx++; S.revealed = false; S.answered = null;
+  renderStudy();
+}
+function showResult(){
+  const total = S.queue.length;
+  $("res-total").textContent = total + "語";
+  $("res-ok").textContent = S.ok + "語";
+  $("res-ng").textContent = S.ng + "語";
+  $("res-rate").textContent = "正答率 " + Math.round(S.ok / total * 100) + "%";
+  $("res-wrong").hidden = memWrong.length === 0;
+  $("res-wrong").textContent = "間違えた単語だけで挑戦する（" + memWrong.length + "語）";
+  show("result");
+}
+function goHome(){
+  updateSetup();
+  $("setup-msg").textContent = "";
+  show("setup");
+}
+
+/* ---------- 画面内の確認ダイアログ（confirm()は使わない） ---------- */
+let modalCb = null;
+function askConfirm(msg, cb){
+  $("modal-msg").textContent = msg;
+  modalCb = cb;
+  $("modal").hidden = false;
+  $("modal-yes").focus();
+}
+function closeModal(run){
+  $("modal").hidden = true;
+  const cb = modalCb; modalCb = null;
+  if(run && cb) cb();
+}
+
+/* ---------- イベント ---------- */
+$("btn-start").addEventListener("click", () => startSession(getSettings()));
+$("btn-reveal").addEventListener("click", toggleReveal);
+$("btn-correct").addEventListener("click", () => answer(true));
+$("btn-wrong").addEventListener("click", () => answer(false));
+$("modal-yes").addEventListener("click", () => closeModal(true));
+$("modal-no").addEventListener("click", () => closeModal(false));
+$("btn-restart").addEventListener("click", () => {
+  if(S) askConfirm("最初からやり直しますか？（今回の正解数・間違い数はリセットされます）", () => startSession(S.settings));
+});
+$("btn-home").addEventListener("click", goHome);
+$("res-again").addEventListener("click", () => startSession(S.settings));
+$("res-wrong").addEventListener("click", () => startSession(Object.assign({}, S.settings, { scope:"wrong" })));
+$("res-home").addEventListener("click", goHome);
+$("btn-reset-wrong").addEventListener("click", () => {
+  askConfirm("間違いリストをすべて消去します。よろしいですか？", () => {
+    saveWrong([]);
+    $("setup-msg").textContent = "";
+    updateSetup();
+  });
+});
+
+loadWrong();
+buildSetup();
+updateSetup();
+</script>
+</body>
+</html>
