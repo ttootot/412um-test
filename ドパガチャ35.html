@@ -1,0 +1,1117 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ドパガチャ35</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* Layout: arcade-cabinet screen. Sticky stats strip, big pull buttons, results below, tabs switch to the zukan. Single dark look by choice. */
+:root {
+  --bg: #130d2b;
+  --panel: #1e1546;
+  --panel2: #281c5c;
+  --line: #3d2f82;
+  --fg: #f4efff;
+  --mut: #a99bd6;
+  --hot: #ff4f8b;
+  --gold: #ffcf4a;
+  --font-display: "Dela Gothic One", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-block: 12px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background-image: radial-gradient(900px 420px at 50% -120px, #3a1f8c55, transparent);
+  background-repeat: no-repeat;
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+h1 { font-family: var(--font-display); font-size: clamp(26px, 7vw, 40px); margin: 6px 0 2px; letter-spacing: .02em; text-wrap: balance; }
+h1 span { color: var(--hot); }
+.sub { color: var(--mut); margin: 0 0 14px; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; min-width: 0; }
+.stat small { display: block; color: var(--mut); font-size: 11px; letter-spacing: .08em; }
+.stat b { font-variant-numeric: tabular-nums; font-size: 17px; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tab { flex: 1; font: inherit; font-weight: 700; color: var(--mut); background: transparent; border: 1px solid var(--line); border-radius: 10px; padding: 10px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--fg); background: var(--panel2); border-color: var(--hot); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.pulls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 640px) { .pulls { grid-template-columns: repeat(4, 1fr); } }
+.p10000 { background: linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b); background-size: 300% 100%; animation: slide 4s linear infinite; }
+.pull {
+  font-family: var(--font-display); color: #1a0b2e; border: 0; border-radius: 14px; padding: 16px 4px 14px; cursor: pointer;
+  font-size: clamp(20px, 5.5vw, 30px); line-height: 1.1; box-shadow: 0 5px 0 #0007; transition: transform .08s, box-shadow .08s;
+}
+.pull small { display: block; font-family: var(--font-body); font-weight: 700; font-size: 11px; margin-top: 4px; opacity: .75; }
+.pull:active { transform: translateY(4px); box-shadow: 0 1px 0 #0007; }
+.p10 { background: linear-gradient(#ff8fb4, #ff4f8b); }
+.p100 { background: linear-gradient(#ffc27a, #ff8a2a); }
+.p1000 { background: linear-gradient(#fff0a0, #ffc928); }
+
+details { margin: 14px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+summary { cursor: pointer; font-weight: 700; }
+.ptable { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ptable td { padding: 3px 6px; border-top: 1px solid var(--line); }
+.ptable td:last-child { text-align: right; color: var(--mut); }
+.scroll { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+.note { color: var(--mut); font-size: 12px; margin: 8px 0 0; }
+
+#result { margin-top: 16px; min-height: 120px; }
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 28px 16px; text-align: center; color: var(--mut); }
+.sumline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; }
+.sumline b { font-family: var(--font-display); font-size: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chip { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 99px; border: 1px solid hsl(var(--h) 75% 62% / .7); color: hsl(var(--h) 90% 75%); font-variant-numeric: tabular-nums; }
+.h3 { font-weight: 900; margin: 16px 0 8px; font-size: 14px; color: var(--mut); letter-spacing: .06em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+
+.card {
+  --c: hsl(var(--h) 80% 62%);
+  position: relative; min-width: 0; text-align: center; background: var(--panel); border: 2px solid var(--c); border-radius: 12px;
+  padding: 10px 4px 8px; box-shadow: 0 0 calc(var(--fx) * 5px) hsl(var(--h) 85% 55% / .55);
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: var(--d, 0s);
+}
+.card .ic { font-size: 34px; line-height: 1.1; display: block; }
+.card .nm { font-size: 12px; font-weight: 700; display: block; margin: 2px 0 4px; overflow-wrap: anywhere; }
+.badge { display: inline-block; max-width: 100%; font-family: var(--font-display); font-size: 12px; line-height: 1.3; padding: 2px 6px; border-radius: 6px; background: var(--c); color: #1a0b2e; overflow-wrap: anywhere; }
+.tag { position: absolute; top: -8px; left: -4px; font-size: 10px; font-weight: 900; background: var(--hot); color: #fff; border-radius: 6px; padding: 1px 5px; }
+.cnt { position: absolute; top: 4px; right: 6px; font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.titled { outline: 2px solid var(--gold); outline-offset: 2px; }
+.titled .badge { background: linear-gradient(90deg, #ffe27a, #ff9ec7, #8fe7ff, #ffe27a); background-size: 200% 100%; animation: slide 2.4s linear infinite; }
+.rb { border-color: transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b) border-box; background-size: 100% 100%, 300% 100%; animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) both, slide 3s linear infinite; animation-delay: var(--d, 0s), 0s; }
+.rb .badge { background: linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b); background-size: 300% 100%; animation: slide 3s linear infinite; }
+.unk { border-color: #fff; animation: pop .45s both, glitch 1.1s steps(2) infinite; animation-delay: var(--d, 0s), 0s; }
+.unk .badge { background: #fff; }
+.lock { border-color: var(--line); box-shadow: none; opacity: .6; animation: none; }
+.lock .ic { filter: brightness(0) opacity(.5); }
+.lock .badge { background: var(--line); color: var(--mut); }
+@keyframes pop { from { transform: scale(.3) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes slide { to { background-position: 200% 0, 200% 0; } }
+@keyframes glitch { 0% { transform: translate(0, 0); filter: none; } 50% { transform: translate(2px, -1px); filter: hue-rotate(120deg) contrast(1.3); } 100% { transform: translate(-2px, 1px); filter: invert(.15); } }
+
+#flash { position: fixed; inset: 0; z-index: 50; pointer-events: none; display: grid; place-items: center; text-align: center; opacity: 0; background: radial-gradient(circle, hsl(var(--h) 90% 60% / .85), hsl(var(--h) 80% 20% / .92) 70%); }
+#flash.show { animation: flash 1.5s ease-out both; }
+#flash .big { font-family: var(--font-display); font-size: clamp(44px, 16vw, 120px); line-height: 1.1; text-shadow: 0 0 30px #fff8; padding: 0 16px; overflow-wrap: anywhere; }
+#flash .jp { font-weight: 900; font-size: clamp(18px, 5vw, 30px); }
+@keyframes flash { 0% { opacity: 0; transform: scale(1.4); } 12% { opacity: 1; transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+.zhead { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.bar { height: 8px; background: var(--panel); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); flex: 1 1 140px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--hot), var(--gold)); }
+select, .btn { font: inherit; color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.btn { cursor: pointer; font-weight: 700; }
+.btn.danger { border-color: var(--hot); color: #ff9db9; }
+.sec { margin-top: 18px; }
+.sechead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sechead .nm { font-weight: 700; }
+.sechead .ct { margin-left: auto; color: var(--mut); font-variant-numeric: tabular-nums; font-size: 13px; }
+.titlelist { display: flex; flex-wrap: wrap; gap: 6px; }
+.tl { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--mut); }
+.tl.on { color: #1a0b2e; background: linear-gradient(90deg, #ffe27a, #ff9ec7); border-color: transparent; }
+.card[data-id] { cursor: pointer; }
+.p100000 { grid-column: 1 / -1; background: linear-gradient(90deg, #ffffff, #ffcf4a, #ff4f8b, #b06bff, #4fc3ff, #ffffff); background-size: 300% 100%; animation: slide 2.5s linear infinite; box-shadow: 0 5px 0 #0007, 0 0 24px #b06bff88; }
+#promo { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; text-align: center; cursor: pointer;
+  background: radial-gradient(circle, hsl(var(--h) 85% 42% / .95), #05020c 78%); }
+#promo[hidden] { display: none; }
+#promo.fin::after { content: ""; position: absolute; inset: 0; background: #fff; pointer-events: none; animation: burst .8s ease-out both; }
+.pmtop { font-weight: 900; letter-spacing: .3em; color: #fff; font-size: clamp(14px, 4vw, 22px); }
+.pmbig { font-family: var(--font-display); font-size: clamp(44px, 17vw, 130px); line-height: 1.15; color: hsl(var(--h) 95% 78%); text-shadow: 0 0 30px hsl(var(--h) 95% 60%); overflow-wrap: anywhere; padding: 0 12px; }
+.pmbig.tick { animation: pmtick .12s ease-out; }
+.pmjp { font-weight: 900; font-size: clamp(16px, 4.6vw, 28px); color: #fff; }
+.pmhint { margin-top: 26px; color: #fffa; font-size: 12px; }
+#promo.prb .pmbig { background: linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 18px #fff8); animation: slide 1s linear infinite; }
+#promo.fin .pmbig { animation: pmfin .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+#promo.prb.fin .pmbig { animation: pmfin .6s cubic-bezier(.2, 1.6, .4, 1) both, slide 1s linear infinite; }
+@keyframes pmtick { from { transform: scale(1.35); filter: brightness(2); } to { transform: none; filter: none; } }
+@keyframes pmfin { from { transform: scale(2.4) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+/* 図鑑のアイテム演出: LR(12)以上。レベルは累積して増える。LR=光の筋だけ、以降ランクごとに派手に */
+#zbody .card { animation: none; }
+#zbody .card.rb, #zbody .card.unk { animation: none; }
+#zbody .badge { animation: none; }
+.mshow { width: 150px; height: 150px; margin: 0 auto 10px; display: grid; place-items: center; padding: 0; }
+.mshow .ic { display: block; font-size: calc(60px + var(--zl) * 1.2px); line-height: 1; }
+.midesc { margin: 2px 0 10px; font-size: 13px; line-height: 1.6; opacity: .92; }
+.zfx { --dc: hsl(var(--h) 100% 90%); overflow: hidden; box-shadow: 0 0 calc(var(--fx) * 5px + var(--zl) * 1.6px) hsl(var(--h) 90% 60% / .65); }
+.zfx::before, .zfx::after { content: ""; position: absolute; pointer-events: none; }
+.zfx::before { inset: 0; background-image: linear-gradient(105deg, transparent 42%, hsl(var(--h) 100% 88% / .5) 50%, transparent 58%); background-size: 260% 100%; background-position: 160% 0; background-repeat: no-repeat; animation: zsweep 4.6s linear infinite; }
+.zl2::before { animation-duration: 3.4s; }
+.zl4::before { animation-duration: 2.6s; }
+.zl2 .ic { animation: floaty 3.2s ease-in-out infinite, zglow 2.2s ease-in-out infinite alternate; }
+.zl3::after { inset: -35%; animation: spin 6s linear infinite; background:
+  radial-gradient(circle at 50% 6%, var(--d1, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 94% 50%, var(--d2, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 50% 94%, var(--d3, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 6% 50%, var(--d4, var(--dc)) 0 2px, transparent 3.5px); }
+.zl4 .ic { animation: floaty 3s ease-in-out infinite, zglow2 5s linear infinite; }
+.zl5 .nm { animation: zname 1.8s ease-in-out infinite alternate; }
+.zl5::after { animation-duration: 3.4s; background:
+  radial-gradient(circle at 50% 6%, var(--d1, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 94% 50%, var(--d2, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 50% 94%, var(--d3, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 6% 50%, var(--d4, var(--dc)) 0 2px, transparent 3.5px),
+  radial-gradient(circle at 15% 15%, var(--d4, var(--dc)) 0 1.6px, transparent 3px),
+  radial-gradient(circle at 85% 15%, var(--d1, var(--dc)) 0 1.6px, transparent 3px),
+  radial-gradient(circle at 85% 85%, var(--d2, var(--dc)) 0 1.6px, transparent 3px),
+  radial-gradient(circle at 15% 85%, var(--d3, var(--dc)) 0 1.6px, transparent 3px); }
+.zl6::before { animation: zsweep6 2.6s linear infinite; background-repeat: no-repeat, repeat, repeat; background-size: 260% 100%, 22px 30px, 34px 44px;
+  background-image: linear-gradient(105deg, transparent 40%, hsl(var(--h) 100% 90% / .6) 50%, transparent 60%),
+    radial-gradient(circle at 30% 50%, hsl(var(--h) 100% 90% / .95) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70% 50%, hsl(var(--h) 100% 90% / .75) 0 1px, transparent 1.8px); }
+.zl6 .ic { animation: floaty 2.6s ease-in-out infinite, zglow2 3.5s linear infinite; }
+.zl7 { --d1: #ff4f8b; --d2: #ffcf4a; --d3: #5be37d; --d4: #4fc3ff; }
+.zl7::after { animation-duration: 2.6s; }
+.zl7::before { background-image: linear-gradient(105deg, transparent 36%, rgba(255, 120, 200, .55) 45%, rgba(255, 230, 120, .65) 50%, rgba(120, 220, 255, .55) 55%, transparent 64%),
+    radial-gradient(circle at 30% 50%, #fff 0 1.2px, transparent 2px),
+    radial-gradient(circle at 70% 50%, hsl(var(--h) 100% 85% / .9) 0 1px, transparent 1.8px); }
+.zl8::before { animation: zsweep8 2.2s linear infinite; background-repeat: no-repeat, repeat, repeat, repeat; background-size: 260% 100%, 22px 30px, 34px 44px, 28px 36px;
+  background-image: linear-gradient(105deg, transparent 34%, rgba(255, 120, 200, .6) 44%, rgba(255, 240, 150, .75) 50%, rgba(120, 220, 255, .6) 56%, transparent 66%),
+    radial-gradient(circle at 30% 50%, #fff 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 70% 50%, #ffe9a8 0 1.2px, transparent 2px),
+    radial-gradient(circle at 50% 50%, #bfe9ff 0 1px, transparent 1.8px); }
+.zl8::after { animation-duration: 1.8s; }
+.zl8 .ic { position: relative; }
+.zl8 .ic::before { content: ""; position: absolute; left: 50%; top: 50%; width: 62px; height: 22px; margin: -11px 0 0 -31px; border: 2px solid hsl(var(--h) 100% 82%); border-radius: 50%;
+  box-shadow: 0 0 10px hsl(var(--h) 100% 70%), inset 0 0 8px hsl(var(--h) 100% 70%); transform: rotate(-18deg); animation: zring 2.6s ease-in-out infinite; pointer-events: none; }
+@keyframes zsweep { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
+@keyframes zsweep6 { 0% { background-position: 160% 0, 0 0, 0 0; } 55% { background-position: -60% 0, 0 -16.5px, 0 -24px; } 100% { background-position: -60% 0, 0 -30px, 0 -44px; } }
+@keyframes zsweep8 { 0% { background-position: 160% 0, 0 0, 0 0, 0 0; } 55% { background-position: -60% 0, 0 -16.5px, 0 -24px, 0 -20px; } 100% { background-position: -60% 0, 0 -30px, 0 -44px, 0 -36px; } }
+@keyframes zglow { from { filter: drop-shadow(0 0 2px hsl(var(--h) 100% 70%)); } to { filter: drop-shadow(0 0 calc(4px + var(--zl) * 1.5px) hsl(var(--h) 100% 78%)); } }
+@keyframes zglow2 { 0% { filter: drop-shadow(0 0 calc(4px + var(--zl) * 1.5px) hsl(var(--h) 100% 75%)) hue-rotate(0deg); } 100% { filter: drop-shadow(0 0 calc(4px + var(--zl) * 1.5px) hsl(var(--h) 100% 75%)) hue-rotate(360deg); } }
+@keyframes zname { from { text-shadow: 0 0 0 transparent; } to { text-shadow: 0 0 8px hsl(var(--h) 100% 75%); } }
+@keyframes zring { 50% { transform: rotate(18deg) scale(1.15); opacity: .6; } }
+@media (prefers-reduced-motion: reduce) { .zfx::before, .zfx::after, .zfx .ic, .zfx .ic::before, .zfx .nm { animation: none !important; } }
+/* VXR以降はレアリティごとに枠線とバッジの色を変える */
+.rt28 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #120022, #8a3cff, #120022, #8a3cff) border-box; }
+.rt28 .badge { background: linear-gradient(90deg, #3b0f78, #a875ff, #3b0f78); color: #fff; animation: none; }
+.rt29 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #00e5b0, #7dff6a, #00b8d9, #7dff6a) border-box; }
+.rt29 .badge { background: linear-gradient(90deg, #00e5b0, #9bff7a, #00b8d9); color: #04251d; animation: none; }
+.rt30 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #ffb300, #ff6a00, #ffe07a, #ff6a00) border-box; }
+.rt30 .badge { background: linear-gradient(90deg, #ffb300, #ff6a00, #ffd45a); color: #2a1200; animation: none; }
+.rt31 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #ffffff, #9fb4c8, #e8f3ff, #8aa0b5) border-box; }
+.rt31 .badge { background: linear-gradient(90deg, #ffffff, #b8c8d8, #ffffff); color: #10202e; animation: none; }
+.rt32 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #1b2cff, #d400ff, #00e5ff, #d400ff) border-box; }
+.rt32 .badge { background: linear-gradient(90deg, #3a4bff, #e23bff, #19e8ff); color: #fff; animation: none; }
+.rt33 { background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, #fff7c2, #ffd54a, #ffffff, #ffd54a) border-box; }
+.rt33 .badge { background: linear-gradient(90deg, #fff7c2, #ffd54a, #ffffff); color: #3a2a00; animation: none; }
+.unk { border-style: dashed; }
+/* 詳細画面のアイテム演出は枠なし。光のもやの中で動く */
+#modal .mshow { width: 170px; height: 170px; overflow: visible; border: 0; border-radius: 50%; box-shadow: none;
+  background: radial-gradient(circle, hsl(var(--h) 95% 62% / .42), hsl(var(--h) 90% 55% / .16) 45%, transparent 70%); }
+#modal .mshow:not(.unk) { animation: none; }
+#modal .mshow::before { border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 55%, transparent 72%); mask-image: radial-gradient(circle, #000 55%, transparent 72%); }
+#modal .mshow::after { inset: -4%; }
+/* ---- YAJU 専用: 黒 / 蛍光グリーン / 金 ---- */
+.stat.snd { font: inherit; color: var(--fg); text-align: left; cursor: pointer; }
+.card.yaju { --c: #39ff14; background: #050805; border-color: #39ff14; box-shadow: 0 0 12px #39ff1488, 0 0 26px #ffd70033; }
+.card.yaju .ic { font-family: var(--font-display); font-size: 26px; line-height: 1.7; color: #39ff14; text-shadow: 0 0 8px #39ff14; }
+.card.yaju .nm { color: #ffd700; }
+.card.yaju .badge { background: #39ff14; color: #000; }
+.card.yaju.titled .badge { background: linear-gradient(90deg, #ffd700, #fff3a0, #ffd700); background-size: 200% 100%; }
+.card.yaju .cnt { color: #39ff14; }
+#yaju { position: fixed; inset: 0; z-index: 90; background: #000; display: grid; place-items: center; text-align: center; cursor: pointer; overflow: hidden; }
+#yaju[hidden] { display: none; }
+#yjCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+#yjTears { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.tear { position: absolute; left: 0; width: 100%; background: rgba(57, 255, 20, .32); mix-blend-mode: screen; animation: ytear .35s steps(1) infinite; }
+#yaju::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4; background: repeating-linear-gradient(0deg, rgba(57, 255, 20, .08) 0 2px, transparent 2px 4px); animation: yflick .14s steps(2) infinite; }
+.yjc { position: relative; z-index: 2; padding: 0 12px; animation: ygl 1.3s steps(1) infinite; }
+.yjtop { color: #39ff14; font-weight: 900; letter-spacing: .3em; font-size: clamp(12px, 3.6vw, 20px); text-shadow: 0 0 10px #39ff14; }
+.yjbig { position: relative; font-family: var(--font-display); font-size: clamp(64px, 24vw, 200px); line-height: 1.05; color: #39ff14; text-shadow: 0 0 24px #39ff14, 0 0 60px #39ff1488; }
+.yjbig::before, .yjbig::after { content: attr(data-t); position: absolute; left: 0; top: 0; width: 100%; }
+.yjbig::before { color: #ffd700; animation: yjA .5s steps(1) infinite; }
+.yjbig::after { color: #fff; mix-blend-mode: screen; animation: yjB .7s steps(1) infinite; }
+.yjsub { color: #ffd700; font-weight: 900; margin-top: 6px; font-size: clamp(14px, 4vw, 22px); text-shadow: 0 0 12px #ffd70099; overflow-wrap: anywhere; }
+.yjhint { margin-top: 22px; color: #39ff1499; font-size: 12px; }
+@keyframes yjA { 0% { clip-path: inset(10% 0 70% 0); transform: translate(-6px, 0); } 20% { clip-path: inset(60% 0 10% 0); transform: translate(8px, 0); } 40% { clip-path: inset(30% 0 40% 0); transform: translate(-4px, 0); } 60% { clip-path: inset(80% 0 0 0); transform: translate(6px, 0); } 80% { clip-path: inset(0 0 85% 0); transform: translate(-8px, 0); } 100% { clip-path: inset(45% 0 35% 0); transform: translate(3px, 0); } }
+@keyframes yjB { 0% { clip-path: inset(70% 0 5% 0); transform: translate(7px, 0); } 25% { clip-path: inset(5% 0 80% 0); transform: translate(-9px, 0); } 50% { clip-path: inset(40% 0 45% 0); transform: translate(5px, 0); } 75% { clip-path: inset(88% 0 0 0); transform: translate(-5px, 0); } 100% { clip-path: inset(20% 0 60% 0); transform: translate(9px, 0); } }
+@keyframes ygl { 0% { transform: none; } 10% { transform: translate(-8px, 2px) skewX(6deg); } 20% { transform: none; } 35% { transform: translate(10px, -3px) skewX(-8deg); } 40% { transform: none; } 70% { transform: translate(-4px, 0) scaleY(1.04); } 75% { transform: none; } }
+@keyframes ytear { 0% { transform: translateX(-40px); opacity: 1; } 33% { transform: translateX(60px); opacity: .4; } 66% { transform: translateX(-80px); opacity: .8; } 100% { transform: translateX(30px); opacity: 0; } }
+@keyframes yflick { 50% { opacity: .4; } }
+#modal.myaju .mback { background: radial-gradient(circle at 50% 42%, #0c3a0c, #000 80%); }
+#modal.myaju .mbox { background: #050805; border-color: #39ff14; box-shadow: 0 0 30px #39ff1499, 0 0 60px #ffd70033, inset 0 0 30px #39ff1422; }
+#modal.myaju .mname { color: #ffd700; text-shadow: 0 0 12px #ffd70088; }
+#modal.myaju .mbadge { background: #39ff14; color: #000; animation: none; }
+#modal.myaju .mbadge.gold { background: linear-gradient(90deg, #ffd700, #fff3a0, #ffd700); background-size: 200% 100%; animation: slide 2.4s linear infinite; }
+#modal.myaju .mdesc, #modal.myaju .midesc { color: #c4ffb4; text-shadow: 0 0 8px #39ff1466; }
+#modal.myaju .mpow b { color: #39ff14; }
+#modal.myaju .mpow { border-color: #39ff1466; }
+#modal.myaju .mtd { color: #ffd700; }
+.men { font-size: 11px; letter-spacing: .16em; color: #39ff14; font-weight: 900; margin: -2px 0 8px; overflow-wrap: anywhere; }
+.mfx .num { position: absolute; bottom: -30px; font-family: var(--font-display); opacity: 0; text-shadow: 0 0 8px currentColor; animation: rise var(--dur) linear var(--dl) infinite; }
+.mshow.yaju { --d1: #39ff14; --d2: #ffd700; --d3: #39ff14; --d4: #ffd700; }
+#modal .mshow.yaju .ic { font-family: var(--font-display); font-size: 54px; color: #39ff14; text-shadow: 0 0 14px #39ff14, 0 0 34px #ffd70088; }
+.mshow.yaju::before { background-image: linear-gradient(105deg, transparent 34%, rgba(57, 255, 20, .6) 44%, rgba(255, 215, 0, .8) 50%, rgba(57, 255, 20, .6) 56%, transparent 66%), radial-gradient(circle at 30% 50%, #39ff14 0 1.4px, transparent 2.2px), radial-gradient(circle at 70% 50%, #ffd700 0 1.2px, transparent 2px), radial-gradient(circle at 50% 50%, #fff 0 1px, transparent 1.8px); }
+@media (prefers-reduced-motion: reduce) { .tear, .yjc, .yjbig::before, .yjbig::after, #yaju::after, .mfx .num { animation: none !important; } }
+.dbgrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.dbgrow select { min-width: 0; flex: 1 1 120px; }
+#modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+#modal[hidden] { display: none; }
+.mback { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, hsl(var(--h) 70% 24% / .94), #06030f 80%); animation: fadein .25s both; }
+.mfx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.rays { position: absolute; left: 50%; top: 42%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; opacity: var(--o, .3);
+  background: repeating-conic-gradient(hsl(var(--h) 95% 62% / .5) 0 5deg, transparent 5deg 16deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 18%); mask-image: radial-gradient(circle, #000 0, transparent 18%);
+  animation: spin 14s linear infinite; }
+#modal.mrb .rays { background: repeating-conic-gradient(#ff4f8b 0 5deg, #ffcf4a 5deg 10deg, #5be37d 10deg 15deg, #4fc3ff 15deg 20deg, #b06bff 20deg 25deg); animation: spin 9s linear infinite; }
+.ring { position: absolute; left: 50%; top: 42%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border: 3px solid hsl(var(--h) 90% 72%); border-radius: 50%; opacity: 0; animation: ring 2.6s ease-out infinite; }
+.spark { position: absolute; bottom: -12px; border-radius: 50%; opacity: 0; animation: rise var(--dur) linear var(--dl) infinite; }
+.burst { position: absolute; inset: 0; background: #fff; pointer-events: none; animation: burst .7s ease-out both; }
+.mbox { position: relative; width: min(100%, 400px); max-height: 100%; overflow-y: auto; text-align: center; border-radius: 18px; padding: 22px 16px 18px;
+  background: linear-gradient(160deg, var(--panel2), var(--panel)); border: 2px solid hsl(var(--h) 85% 62%);
+  box-shadow: 0 0 calc(var(--lv) * 14px) hsl(var(--h) 90% 60% / .7), inset 0 0 30px hsl(var(--h) 80% 50% / .18);
+  animation: boxin .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+.mbox.shake { animation: boxin .5s cubic-bezier(.2, 1.5, .4, 1) both, shake .7s .15s; }
+#modal.mrb .mbox { border-color: transparent; background: linear-gradient(160deg, var(--panel2), var(--panel)) padding-box, linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b) border-box; background-size: 100% 100%, 300% 100%; }
+#modal.munk .mbox { border-color: #fff; animation: boxin .5s both, glitch 1.1s steps(2) .6s infinite; }
+.mic { font-size: calc(70px + var(--lv) * 8px); line-height: 1.1; display: block; animation: floaty 3s ease-in-out infinite; filter: drop-shadow(0 0 calc(var(--lv) * 6px) hsl(var(--h) 95% 65%)); }
+.mname { font-family: var(--font-display); font-size: 22px; margin: 6px 0 8px; overflow-wrap: anywhere; }
+.mbadge { display: inline-block; font-family: var(--font-display); font-size: calc(20px + var(--lv) * 3px); padding: 3px 14px; border-radius: 10px; color: #1a0b2e; background: hsl(var(--h) 85% 62%); overflow-wrap: anywhere; }
+.mbadge.gold { background: linear-gradient(90deg, #ffe27a, #ff9ec7, #8fe7ff, #ffe27a); background-size: 200% 100%; animation: slide 2.4s linear infinite; }
+#modal.mrb .mbadge { background: linear-gradient(90deg, #ff4f8b, #ffcf4a, #5be37d, #4fc3ff, #b06bff, #ff4f8b); background-size: 300% 100%; animation: slide 3s linear infinite; }
+#modal.munk .mbadge { background: #fff; }
+.mrn { color: var(--mut); font-size: 12px; margin: 8px 0 10px; }
+.mpow { margin: 0 auto 10px; display: inline-block; padding: 4px 14px; border: 1px solid var(--line); border-radius: 10px; background: #0003; }
+.mpow small { display: block; color: var(--mut); font-size: 10px; letter-spacing: .1em; }
+.mpow b { font-family: var(--font-display); font-size: 22px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.mdesc { margin: 6px 0; line-height: 1.85; font-weight: 700; min-height: 5.5em; color: hsl(var(--h) 90% 90%); text-shadow: 0 0 calc(var(--lv) * 4px) hsl(var(--h) 90% 60%); }
+.mtd { margin: 8px 0; font-size: 13px; font-weight: 700; color: var(--gold); }
+.mcnt { color: var(--mut); font-size: 12px; margin-bottom: 12px; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(22); opacity: 0; } }
+@keyframes rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(var(--dx), -110vh); opacity: 0; } }
+@keyframes burst { from { opacity: 1; } to { opacity: 0; } }
+@keyframes boxin { from { transform: scale(.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes shake { 0%, 100% { translate: 0 0; } 15% { translate: -7px 4px; } 30% { translate: 6px -5px; } 45% { translate: -5px -3px; } 60% { translate: 5px 4px; } 80% { translate: -2px 2px; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .rays, .ring, .spark, .burst, .mbox, .mic, .mbadge { animation: none !important; } .spark, .ring, .burst { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card, .rb, .unk, .titled .badge, .rb .badge, #flash.show { animation: none !important; } #flash.show { opacity: 1; } }
+</style>
+
+<div class="wrap">
+  <h1>ドパガチャ<span>35</span></h1>
+  <p class="sub">35段階のレアリティ。確率は理不尽。ジェムは無限。カードをタップすると詳細が見られます。</p>
+
+  <div class="stats">
+    <div class="stat"><small>累計ガチャ</small><b id="stPulls">0</b></div>
+    <div class="stat"><small>最高レア</small><b id="stBest">-</b></div>
+    <div class="stat"><small>図鑑</small><b id="stDex">0/0</b></div>
+    <div class="stat" id="stDbg" hidden><small>モード</small><b>DEBUG</b></div>
+    <button class="stat snd" id="stSnd" type="button" aria-label="効果音の切り替え"><small>サウンド</small><b>ON</b></button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabG" aria-selected="true" aria-controls="viewG">ガチャ</button>
+    <button class="tab" role="tab" id="tabZ" aria-selected="false" aria-controls="viewZ">図鑑</button>
+  </div>
+
+  <section id="viewG" role="tabpanel" aria-labelledby="tabG">
+    <div class="pulls">
+      <button class="pull p10" id="b10">10連<small>ガチャる</small></button>
+      <button class="pull p100" id="b100">100連<small>まとめて</small></button>
+      <button class="pull p1000" id="b1000">1000連<small>豪遊</small></button>
+      <button class="pull p10000" id="b10000">10000連<small>狂気</small></button>
+      <button class="pull p100000" id="b100000">100000連<small>世界の終わり</small></button>
+    </div>
+
+    <details>
+      <summary>提供割合を見る</summary>
+      <div class="scroll"><table class="ptable" id="ptable"></table></div>
+      <p class="note" id="titleNote"></p>
+    </details>
+
+    <div id="result"><div class="empty">ボタンを押して、まずは10連。</div></div>
+  </section>
+
+  <section id="viewZ" role="tabpanel" aria-labelledby="tabZ" hidden>
+    <div class="zhead">
+      <div class="bar" aria-hidden="true"><i id="zbar" style="width:0%"></i></div>
+      <select id="zfilter" aria-label="表示フィルタ">
+        <option value="all">すべて</option>
+        <option value="own">持っている</option>
+        <option value="lack">未入手</option>
+      </select>
+    </div>
+    <div class="h3">称号コレクション</div>
+    <div class="titlelist" id="tlist"></div>
+    <div id="zbody"></div>
+    <p class="note">同じアイテムが重複したときは、いちばんレアな称号が図鑑に表示されます。</p>
+    <details id="dbg">
+      <summary>デバッグモード</summary>
+      <p class="note">図鑑の全解除と、レアリティ・称号を指定した排出ができます。使うと上のステータスに DEBUG が表示されます。</p>
+      <div class="dbgrow"><button class="btn" id="dbgAll">全アイテム解除</button><button class="btn" id="dbgTitles">称号も全解除</button></div>
+      <div class="dbgrow"><select id="dbgTier" aria-label="レアリティ"></select><select id="dbgTitle" aria-label="称号"></select><button class="btn" id="dbgPull">指定して排出</button></div>
+      <p class="note">指定排出も、25番目(ZR)以上のレアリティなら50%で昇格演出が入ります。</p>
+      <div class="h3">演出プレビュー(図鑑・所持数は変わりません)</div>
+      <div class="dbgrow"><select id="dbgPvTier" aria-label="プレビューのレアリティ"></select><select id="dbgPvItem" aria-label="プレビューのアイテム"></select><select id="dbgPvTitle" aria-label="プレビューの称号"></select></div>
+      <div class="dbgrow"><button class="btn" id="pvResult">結果演出</button><button class="btn" id="pvPromo">昇格演出</button><button class="btn" id="pvModal">詳細画面</button></div>
+      <p class="note">結果演出は、LR以上のフラッシュと大当たり音です。YAJUを選ぶと、YAJU専用のグリッチ演出になります。</p>
+    </details>
+    <p style="margin-top:16px"><button class="btn danger" id="reset">データを消す</button></p>
+  </section>
+</div>
+
+<div id="flash" aria-hidden="true"><div><div class="big" id="flBig"></div><div class="jp" id="flJp"></div></div></div>
+
+<div id="yaju" hidden aria-hidden="true"><canvas id="yjCv"></canvas><div id="yjTears"></div><div class="yjc"><div class="yjtop">■ SIGNAL DETECTED ■</div><div class="yjbig" id="yjBig" data-t="YAJU">YAJU</div><div class="yjsub" id="yjSub"></div><div class="yjhint">タップでスキップ</div></div></div>
+
+<div id="promo" hidden aria-hidden="true"><div><div class="pmtop" id="pmTop"></div><div class="pmbig" id="pmBig"></div><div class="pmjp" id="pmJp"></div><div class="pmhint">タップでスキップ</div></div></div>
+
+<div id="modal" hidden role="dialog" aria-modal="true" aria-label="アイテム詳細">
+  <div class="mback" id="mback"></div>
+  <div class="mfx" id="mfx"></div>
+  <div class="mbox" id="mbox"></div>
+</div>
+
+<script>
+(function () {
+  var R = [
+    ["N","ノーマル"],["N+","ハイノーマル"],["U","アンコモン"],["U+","ハイアンコモン"],["R","レア"],["R+","スーパーレア"],
+    ["SR","ハイレア"],["SR+","エクストラレア"],["SSR","スーパースーパーレア"],["SSR+","アルティメットレア"],["UR","ウルトラレア"],["UR+","ハイウルトラ"],
+    ["LR","レジェンドレア"],["LR+","グランドレア"],["MR","ミラクルレア"],["MR+","マスターレア"],["GR","ゴッドレア"],["GR+","ハイゴッド"],
+    ["XR","エクストリームレア"],["XR+","オーバーレア"],["EX","エクストラ"],["EX+","エクストラプラス"],["PR","パラダイスレア"],["TR","トランセンデンスレア"],
+    ["ZR","ゼニスレア"],["ΩR","オメガレア"],["∞R","インフィニティレア"],["GXR","ギガエクストリーム"],["VXR","ヴォイドエクストリーム"],["ΛR","ラムダレア"],
+    ["ΣR","シグマレア"],["ABS","アブソリュート"],["COSMIC","コズミック"],["DIVINE","ディバイン"],["???","未知の存在"],
+    ["YAJU","野獣"] // 隠しレアリティ(通常の確率表・図鑑には出ない)
+  ];
+  var T = ["覚醒した","禁断の","伝説の","崩壊した","神に愛された","異次元の","未実装の","バグった","真・","極・","超・","究極の","反転した","禁忌の","虹色の"];
+  var NR = R.length, NORM = NR - 1, YAJU = NORM, NT = T.length, PER = 10;
+  var RATIO = 0.6;       // 1段上がるごとに出現率が0.6倍
+  var TITLE_P = 0.012;   // 称号が付く確率
+  var KEY = "dopagacha35-v1";
+
+  var ELEMS = ["炎","氷","雷","風","土","水","光","闇","星","月","影","雲","砂","霧","森","鉄","金","毒","夢","時"];
+  var BEASTS = [["ドラゴン","🐉"],["キツネ","🦊"],["オオカミ","🐺"],["ワシ","🦅"],["タコ","🐙"],["ユニコーン","🦄"],["カメ","🐢"],["ライオン","🦁"],["パンダ","🐼"],["サメ","🦈"],["フクロウ","🦉"],["ヘビ","🐍"],["クモ","🕷️"],["サソリ","🦂"],["ゴーレム","🗿"],["ロボ","🤖"],["エイリアン","👾"],["ゴースト","👻"],["カエル","🐸"],["きょうりゅう","🦖"]];
+
+  // ---- items ----
+  // 道具・遺物。各レアリティ5個。高レアほど未来の物、失われた物、オーパーツ、概念の領域へ
+  var OBJS = [
+    [["木の棒","🪵"],["こげたパン","🍞"],["古びたくつ","👟"],["さびたカギ","🗝️"],["ただの石ころ","🪨"]],
+    [["ふつうのキャンディ","🍬"],["よれた地図","🗺️"],["布の財布","👛"],["ひびの入った鏡","🪞"],["青いビー玉","🔵"]],
+    [["銀のスプーン","🥄"],["古い懐中時計","⏱️"],["ふしぎな種","🌰"],["手作りの笛","🪈"],["ガラスの小瓶","🧪"]],
+    [["魔法のロウソク","🕯️"],["旅人のコンパス","🧭"],["幸運の四つ葉","🍀"],["銅の指輪","💍"],["小さな望遠鏡","🔭"]],
+    [["鋼の剣","🗡️"],["騎士の盾","🛡️"],["回復のポーション","🧪"],["魔導書の断片","📖"],["森の弓","🏹"]],
+    [["炎の杖","🪄"],["守りのお守り","🧿"],["疾風のブーツ","🥾"],["賢者のモノクル","🧐"],["月光のランタン","🏮"]],
+    [["王家の宝冠","👑"],["竜鱗の鎧","🛡️"],["精霊のハープ","🎻"],["嵐を呼ぶ槍","🔱"],["時読みの水晶","🔮"]],
+    [["星屑の羽根ペン","🖋️"],["双子月の首飾り","📿"],["魔女の大釜","🫕"],["雷鳴の戦鎚","🔨"],["空飛ぶじゅうたん","🧞"]],
+    [["勇者の聖剣","⚔️"],["世界樹の枝","🌳"],["黄金の聖杯","🏆"],["不死鳥の羽根","🪶"],["天空の竪琴","🎼"]],
+    [["賢者の石","💎"],["終末の鐘","🔔"],["七つの宝玉","🔴"],["無限の砂時計","⏳"],["龍王の魔剣","🗡️"]],
+    [["古代文明の地図","🗺️"],["滅びた王国の王冠","👑"],["封印された巻物","📜"],["深海の真珠","🦪"],["太陽神の仮面","🎭"]],
+    [["失われた聖櫃","📦"],["黄昏の天秤","⚖️"],["竜王の心臓","❤️"],["遺跡の起動キー","🔑"],["記憶を宿す石版","🪧"]],
+    [["アトランティスの宝珠","🌐"],["伝説の英雄の剣","⚔️"],["ムーの水晶頭蓋骨","💀"],["アヴァロンの鞘","🗡️"],["黄金郷の黄金像","🗿"]],
+    [["巨人族の戦斧","🪓"],["忘れられた神殿の鍵","🗝️"],["世界地図の原版","🗺️"],["古代宇宙船の欠片","🛸"],["語り部の古書","📚"]],
+    [["奇跡の聖水","💧"],["願いを叶える流れ星","🌠"],["運命の糸巻き","🧵"],["幸運の黄金サイコロ","🎲"],["奇跡のオルゴール","🎶"]],
+    [["確率を曲げるコイン","🪙"],["奇跡の設計図","📐"],["神の贈り物の箱","🎁"],["偶然の歯車","⚙️"],["約束の虹の橋","🌈"]],
+    [["神々の槍","🔱"],["創世の砂","⏳"],["天界の門の鍵","🔑"],["神域の聖杯","🏆"],["オリンポスの雷霆","⚡"]],
+    [["神殺しの刃","🗡️"],["天使の福音書","📖"],["神託の鏡","🪞"],["太古神の遺骨","🦴"],["天上の炎の指輪","💍"]],
+    [["未来の携帯端末","📱"],["反重力ブーツ","👢"],["量子コンパス","🧭"],["極限を超える義手","🦾"],["光速のスニーカー","👟"]],
+    [["超次元ゴーグル","🥽"],["時間遅延装置","⏱️"],["超電導の剣","⚡"],["恒星エネルギー結晶","💠"],["オーバードライブコア","🔋"]],
+    [["未実装のアイテム","❓"],["仕様外の聖剣","⚔️"],["デバッグ用の鍵","🗝️"],["削除されたはずの宝","📦"],["開発者の秘密メモ","📝"]],
+    [["テスト用の神器","🧪"],["エラーを起こす宝石","💎"],["没になった最終兵器","💣"],["追加された追加アイテム","➕"],["運営も知らない箱","🎁"]],
+    [["楽園の果実","🍎"],["天国への階段","🪜"],["永遠の花園の種","🌸"],["平和の鐘","🔔"],["楽園の白い翼","🕊️"]],
+    [["次元の裂け目を縫う針","🪡"],["超越者の羅針盤","🧭"],["因果を断つ鋏","✂️"],["虚空の観測窓","🪟"],["過去を映す水鏡","🪞"]],
+    [["天頂の星図","🌌"],["頂点の玉座","🪑"],["最果ての光","✨"],["星々の王冠","👑"],["全知の瞳","👁️"]],
+    [["最後の審判の書","📖"],["終焉の砂時計","⏳"],["完成された設計図","📐"],["最終章のしおり","🔖"],["大団円の鍵","🗝️"]],
+    [["無限回廊の鍵","🗝️"],["終わらない円環","♾️"],["無限の宝箱","🧰"],["永久機関の心臓","⚙️"],["螺旋の書","📚"]],
+    [["巨神の心核","🔥"],["超巨大兵器の鍵","🔑"],["大陸を砕く拳","👊"],["破壊の巨像","🗿"],["極限炉心","🌋"]],
+    [["虚無の結晶","🕳️"],["無音の鈴","🔕"],["空白の書","📕"],["消えた星の欠片","☄️"],["無に還る光","🌑"]],
+    [["未解読の方程式","🧮"],["λ演算装置","💻"],["失われた数式の石碑","🪨"],["解けない立方体","🧊"],["座標のない地図","🗺️"]],
+    [["全能力の総和石","💠"],["可能性の集合体","🔷"],["全属性の結晶","🔶"],["万象の方程式","🧮"],["総和の王冠","👑"]],
+    [["絶対零度の剣","🧊"],["絶対不変の鎧","🛡️"],["絶対命中の矢","🏹"],["絶対の契約書","📜"],["絶対の天秤","⚖️"]],
+    [["銀河の心臓","🌌"],["宇宙樹の種","🌱"],["ビッグバンの欠片","💥"],["星雲を紡ぐ糸","🧵"],["恒星の揺りかご","🪐"]],
+    [["創造主の筆","🖌️"],["世界を始める鍵","🔑"],["万物の設計図","📜"],["神聖なる原初の光","🌟"],["原初の言葉","💬"]],
+    [["？？？の欠片","❔"],["名のない何か","🌫️"],["観測者の影","👤"],["誰かの記憶","💭"],["存在しない扉","🚪"]]
+  ];
+  // アイテムごとの短い説明(生き物は 属性+種族 の組み合わせ、道具は個別)
+  var ELEM_D = ["燃えさかる炎をまとい","凍てつく冷気をまとい","雷光を走らせ","疾風を巻き起こし","大地の力を宿し","清らかな水に守られ","まばゆい光を放ち","深い闇に溶け込み","星屑を散らし","月明かりに照らされ","影の中を渡り","雲の上を漂い","砂嵐を従え","霧の中に姿を隠し","森の息吹を受け","鋼の体をきしませ","黄金の輝きを帯び","妖しい毒を滴らせ","夢と現実の境を歩き","止まった時の中を歩き"];
+  var BEAST_D = ["空を支配する竜。","人を化かすのが得意。","群れを率いて夜を駆ける。","遠くの獲物を逃さない。","八本の腕で何でも掴む。","純粋な心にだけ姿を見せる。","千年を悠々と生きる。","堂々たる百獣の王。","のんびり屋だが、怒ると強い。","海のすべてを嗅ぎ分ける。","夜を見通す知恵者。","音もなく忍び寄る。","張り巡らせた糸で獲物を待つ。","砂漠の暗殺者。","命令を待ち続ける岩の巨人。","プログラム通りに動く守護者。","星の海から迷い込んだ来訪者。","ふわふわ漂う寂しがり屋。","雨を呼ぶ小さな預言者。","太古から生き延びた大物。"];
+  var OBJD = [
+    ["拾ったばかりの木の棒。意外と振りやすい。","焦げているが、まだ食べられる。","片方だけ見つかった旅の靴。","何を開けるのか誰も知らない。","本当にただの石。投げると飛ぶ。"],
+    ["ほんのり甘い、ふつうのあめ。","折り目だらけで半分しか読めない。","小銭が少しだけ入っている。","映る顔が少し割れて見える。","のぞくと小さな海が見える。"],
+    ["毒に触れると黒く曇る。","止まったまま、時を数えている。","何が咲くのかは育ててのお楽しみ。","吹くと小鳥が集まってくる。","中には誰かの吐息が入っている。"],
+    ["火を灯すと隠し文字が浮かぶ。","行きたい場所を指す不思議な針。","持つだけで少し運がよくなる。","はめると小さな声が聞こえる。","覗くと昼でも星が見える。"],
+    ["よく鍛えられた頼れる一振り。","数多の戦いの傷が刻まれている。","飲むと傷がみるみる塞がる。","破れたページに呪文が眠る。","放つ矢は風を切って迷わない。"],
+    ["先端で小さな炎が踊っている。","持ち主の災いを身代わりに受ける。","履くと足が風になる。","嘘を見抜く片眼鏡。","月の光だけで灯る不思議な灯り。"],
+    ["かぶる者に王の威厳を授ける。","竜の鱗を重ねた不壊の鎧。","奏でると精霊が歌い出す。","掲げれば雷雲が集まる。","少しだけ先の未来が映る。"],
+    ["書いた文字が夜空で瞬く。","二つの月が互いに引き合う。","何を煮てもなぜか甘くなる。","振り下ろす音は遠雷のよう。","乗り手の願う場所へ飛ぶ。"],
+    ["選ばれし者の手でのみ輝く。","一本で小さな森が育つ。","注いだ水が万病の薬に変わる。","炎の中でも燃え尽きない。","弦の音は雲の上まで届く。"],
+    ["あらゆる物を黄金に変える。","鳴らすと世界が一瞬だけ静まる。","集めるとどんな願いも叶う。","砂が落ちきることはない。","振るえば竜の咆哮が轟く。"],
+    ["今は海の底にある都市が描かれている。","かぶった王の名は誰も覚えていない。","開いた者は必ず後悔する。","千年の眠りの色をしている。","つけると昼が長くなる。"],
+    ["中身は誰も見たことがない。","善と悪、どちらも同じ重さ。","今もゆっくり脈を打つ。","眠れる古代の機械を呼び覚ます。","触れると遠い昔の声が聞こえる。"],
+    ["沈んだ大陸の叡智が詰まっている。","切っ先は今も勝利を覚えている。","覗き込むと過去が映り込む。","収めた者は傷つかない。","手に入れた者は二度と帰れない。"],
+    ["一振りで山が二つに割れる。","どの扉を開くのか、もう誰も知らない。","まだ誰も踏んでいない地まで載っている。","地球の金属ではない何かでできている。","開くたびに違う物語を語る。"],
+    ["一滴で枯れた大地が潤う。","落ちる前に掴めたなら奇跡。","巻き取るほど縁が結ばれる。","振ると必ず望みの目が出る。","流れる曲は聴く人ごとに違う。"],
+    ["裏でも表でもない面が出る。","描かれた物は本当に作れてしまう。","開けるまで中身が決まらない。","回るたびに何かが噛み合う。","渡った先でまた会える。"],
+    ["投げれば必ず的を貫く。","ひとつまみで小さな世界ができる。","神々の国の扉を開く。","飲み干した者は神話に名を残す。","握ると雷鳴が味方になる。"],
+    ["神にさえ傷を負わせる唯一の剣。","読むと胸がじんと温かくなる。","映るのは、起こるはずの未来。","今も微かに神気を放つ。","天界の炎が静かに宿る。"],
+    ["まだ生まれていない知識が入っている。","地面に触れずに歩ける。","あらゆる可能性の方角を示す。","掴めないものは何もない。","履いた瞬間、景色が線になる。"],
+    ["見えない次元の景色が見える。","自分以外の時間をゆっくりにする。","抵抗ゼロで何もかも斬る。","小さな太陽が閉じ込められている。","限界を超えた力が眠っている。"],
+    ["効果はまだ決まっていない。","想定されたダメージを超えている。","どんな扉も開いてしまう。","消えたはずなのに、ここにある。","「後で直す」とだけ書かれている。"],
+    ["テストだけのはずが強すぎる。","眺めていると画面が乱れる。","強すぎて没になった。","追加の追加で、もはや原型がない。","中身は運営にも分からない。"],
+    ["一口で悲しみが消える。","登るほど足取りが軽くなる。","咲いた花は決して枯れない。","鳴らせば争いが止む。","背負うと重さを忘れる。"],
+    ["裂け目を縫うと世界が元に戻る。","針は常に「その先」を指す。","結果から原因を切り離す。","覗くと世界の外側が見える。","覗いた者の過去が揺らめく。"],
+    ["空の頂にだけ現れる星が載っている。","座る者は世界を見下ろす。","世界のどん詰まりで灯る光。","星座がそのまま冠になった。","見たものすべてを理解する。"],
+    ["すべての行いが記されている。","最後の一粒が落ちるとき何が起こる?","これ以上、足すものも引くものもない。","挟まれたページから物語が終わる。","すべての謎が解ける扉の鍵。"],
+    ["開けた先に同じ扉が続く。","どこまで行っても始まりに戻る。","開けても開けても中身が尽きない。","止まることを知らない鼓動。","最後のページが最初に繋がっている。"],
+    ["巨神の胸で燃えていた炎。","回せば大陸が目を覚ます。","一撃で地図が書き換わる。","動き出したら誰にも止められない。","暴走寸前の力が渦巻いている。"],
+    ["光を吸い込んで返さない。","鳴っているのに、何も聞こえない。","読もうとするほど白くなる。","もう存在しない星の最後の光。","当たった物は静かに消える。"],
+    ["解こうとした者は戻らない。","問いを入れる前に答えを返す。","刻まれた数式が時々動く。","回しても回しても面が揃わない。","今いる場所さえ示さない。"],
+    ["持つ者のあらゆる力を足し合わせる。","起こりうる全ての未来がひとつに。","七つの属性が溶け合っている。","世界のすべてがこの一式に収まる。","すべての王の力を束ねる。"],
+    ["斬られた物は時間ごと凍る。","何があっても傷ひとつ付かない。","放った時点で当たっている。","破ろうとした事実さえ消える。","釣り合わないことは決してない。"],
+    ["ひと鼓動で星が生まれる。","芽吹けば銀河が枝に実る。","宇宙の始まりの熱がまだ残る。","織り上げれば夜空になる。","新しい星が眠っている。"],
+    ["描いた物がそのまま世界になる。","回せば新しい世界が動き出す。","あらゆる物の作り方が描かれている。","最初に世界を照らした光。","口にした言葉が真実になる。"],
+    ["……触れてはいけない気がする。","名前を付けた瞬間、消えてしまう。","こちらを見返している。","誰のものなのか、思い出せない。","ここにあるのに、存在しない。"]
+  ];
+  var ITEMS = [];
+  var YAJU_ITEMS = [
+    ["《八一〇・獣王黒曜紋》", "BEAST KING OBSIDIAN CREST", "野獣の力を封じ込めた漆黒の紋章。810という数字が刻まれており、持ち主の周囲には緑色のオーラが漂う。発動すると画面に「810」の文字が一瞬だけ浮かび上がる。"],
+    ["《114514・無限次元鍵》", "INFINITE DIMENSION KEY", "114514の刻印が刻まれた不思議な鍵。開けることのできる扉は存在しないはずなのに、ガチャの裏側にある未知の空間へとつながっている。"],
+    ["《真夏ノ残響録》", "SUMMER ECHO RECORD", "失われた夏の記録を保存した謎のカセット。再生すると聞き覚えのある声の断片と電子ノイズが流れる。最後まで再生できた者はいない。"],
+    ["《屋上ノ終末光》", "ROOFTOP APOCALYPSE", "伝説の場所に差し込んだ最後の夕日を結晶化したもの。静かな景色の中に、なぜか強烈な存在感がある。"],
+    ["《KMR・黎明の手記》", "NOTES FROM THE DAWN", "何が起きても動じない者が持っていたとされる眼鏡。装備すると周囲の騒音が消え、世界が一瞬だけ静止する。"],
+    ["《MUR大先輩・黄金玉座》", "GOLDEN THRONE OF MUR", "何者かが座っていたという黄金の玉座。誰も座っていないのに、定期的に王の気配がする。玉座の宝石には未知の数字が浮かぶ。"],
+    ["《野獣王・終極咆哮》", "FINAL BEAST ROAR", "伝説の獣王が残した咆哮を封印した宝玉。その音は一度も録音されていないのに、世界中のどこかで聞こえるという。"],
+    ["《先輩ノ禁断冷茶》", "FORBIDDEN SENPAI ICETEA", "先輩と呼ばれる存在が残した謎のアイスティー。飲んだものは永遠に目覚めない、別世界に行くなど様々な噂がある。"],
+    ["《YAJU・グリッチコア》", "CORRUPTED REALITY CORE", "ゲームそのものに干渉する謎のコア。所持すると図鑑の文字が一瞬だけ乱れ、通常では存在しないアイテム名が表示される。"],
+    ["《真夏ノ超越皇冠》", "CROWN OF THE FINAL SUMMER", "YAJUの頂点に位置する究極の秘宝。810と114514、すべての謎の数字が刻まれている。これを手に入れた者は、ガチャの世界そのものを見渡せるという。"]
+  ];
+  for (var i = 0; i < NORM; i++) {
+    var arr = [];
+    for (var j = 0; j < 5; j++) {
+      var bi = (i * 7 + j * 3) % BEASTS.length, ei = (i * 3 + j * 4) % ELEMS.length, b = BEASTS[bi];
+      arr.push({ id: i * 10 + j, tier: i, name: ELEMS[ei] + "の" + b[0], emoji: b[1], d: ELEM_D[ei] + "、" + BEAST_D[bi] });
+    }
+    for (var q = 0; q < 5; q++) {
+      arr.push({ id: i * 10 + 5 + q, tier: i, name: OBJS[i][q][0], emoji: OBJS[i][q][1], d: OBJD[i][q] });
+    }
+    ITEMS.push(arr);
+  }
+  ITEMS.push(YAJU_ITEMS.map(function (y, n) { return { id: YAJU * 10 + n, tier: YAJU, name: y[0], en: y[1], emoji: "810", d: y[2] }; }));
+  var TOTAL = NR * PER;
+
+  // ---- probabilities ----
+  var probs = [], sum = 0, k;
+  for (k = 0; k < NORM; k++) { probs[k] = Math.pow(RATIO, k); sum += probs[k]; }
+  var cum = [], acc = 0;
+  for (k = 0; k < NORM; k++) { probs[k] /= sum; acc += probs[k]; cum[k] = acc; }
+  cum[NORM - 1] = 2;
+  var PY = 1 / 1145141919;   // YAJU: 全レアリティで最小(??? の約10分の1)
+  probs[YAJU] = PY;
+  var tw = [], tsum = 0, tcum = [];
+  for (k = 0; k < NT; k++) { tw[k] = Math.pow(0.72, k); tsum += tw[k]; }
+  acc = 0;
+  for (k = 0; k < NT; k++) { acc += tw[k] / tsum; tcum[k] = acc; }
+  tcum[NT - 1] = 2;
+
+  function fmtP(p) {
+    if (p >= 0.01) return (p * 100).toFixed(2) + "%";
+    return "1/" + Math.round(1 / p).toLocaleString("ja-JP");
+  }
+  function pickTier() {
+    if (Math.random() < PY) return YAJU;
+    var r = Math.random();
+    for (var i = 0; i < NORM; i++) if (r < cum[i]) return i;
+    return NORM - 1;
+  }
+  function pickTitle() { if (Math.random() >= TITLE_P) return -1; var r = Math.random(); for (var i = 0; i < NT; i++) if (r < tcum[i]) return i; return NT - 1; }
+  var PROMO_FROM = 24; // 25番目(ZR)以上
+  function makePull(t, title) {
+    var it = ITEMS[t][Math.floor(Math.random() * PER)];
+    return { id: it.id, tier: t, name: it.name, emoji: it.emoji, t: title, isNew: false, up: false, promo: t >= PROMO_FROM && t < NORM && Math.random() < 0.5 };
+  }
+  function pull1() { return makePull(pickTier(), pickTitle()); }
+
+  // ---- save ----
+  var S = { col: {}, pulls: 0, best: -1, tseen: [] };
+  try { var raw = localStorage.getItem(KEY); if (raw) { var o = JSON.parse(raw); if (o && o.col) S = o; } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function apply(list) {
+    list.forEach(function (p) {
+      var e = S.col[p.id];
+      if (!e) { e = S.col[p.id] = { n: 0, t: -1 }; p.isNew = true; }
+      e.n++;
+      if (p.t > e.t) { if (!p.isNew) p.up = true; e.t = p.t; }
+      if (p.t >= 0 && S.tseen.indexOf(p.t) < 0) S.tseen.push(p.t);
+      if (p.tier > S.best) S.best = p.tier;
+    });
+    S.pulls += list.length;
+    save();
+  }
+
+  // ---- rendering helpers ----
+  function hue(tier) { return tier === YAJU ? 125 : (tier * 37) % 360; }
+  function fx(tier) { return tier < 8 ? 1 : tier < 16 ? 2 : tier < 24 ? 3 : tier < 28 ? 4 : 5; }
+  function label(tier, t) { return (t >= 0 ? T[t] : "") + R[tier][0]; }
+  function cls(tier, t) {
+    var c = "card";
+    if (tier === YAJU) c += " yaju"; else if (tier === NORM - 1) c += " unk"; else if (tier >= 28) c += " rb rt" + tier;
+    if (t >= 0) c += " titled";
+    return c;
+  }
+  // 図鑑で使う、LR以上の演出レベル(累積)
+  var ZSTEPS = [12, 14, 16, 18, 20, 24, 28, 32];
+  function zcls(tier) {
+    if (tier < ZSTEPS[0]) return "";
+    var c = " zfx";
+    ZSTEPS.forEach(function (s, i) { if (tier >= s) c += " zl" + (i + 1); });
+    return c;
+  }
+  function cardHTML(p, d) {
+    var tag = p.isNew ? '<span class="tag">NEW</span>' : (p.up ? '<span class="tag">称号UP</span>' : "");
+    return '<div class="' + cls(p.tier, p.t) + '" role="button" tabindex="0" data-id="' + p.id + '" data-t="' + p.t + '" style="--h:' + hue(p.tier) + ';--fx:' + fx(p.tier) + ';--d:' + d.toFixed(2) + 's">' + tag +
+      '<span class="ic">' + p.emoji + '</span><span class="nm">' + p.name + '</span><span class="badge">' + label(p.tier, p.t) + '</span></div>';
+  }
+  function chip(tier, n) { return '<span class="chip" style="--h:' + hue(tier) + '">' + R[tier][0] + " ×" + n + '</span>'; }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var flashTimer = null;
+  function flash(p) {
+    var f = $("flash");
+    f.style.setProperty("--h", hue(p.tier));
+    $("flBig").textContent = label(p.tier, p.t);
+    $("flJp").textContent = R[p.tier][1];
+    f.classList.remove("show"); void f.offsetWidth; f.classList.add("show");
+    try { if (navigator.vibrate) navigator.vibrate(p.tier >= 24 ? [80, 40, 80, 40, 200] : 120); } catch (e) {}
+  }
+
+  var promoTimer = null;
+  function endPromo() {
+    clearTimeout(promoTimer); promoTimer = null;
+    var o = $("promo"); if (o) o.hidden = true;
+  }
+  // 昇格演出: 低いランクから順に駆け上がり、最後に本来のレアリティで確定する(結果自体は変わらない)
+  function promo(p) {
+    var o = $("promo"), big = $("pmBig"), jpe = $("pmJp"), top = $("pmTop");
+    var s = Math.max(0, p.tier - 20), stride = Math.max(1, Math.ceil((p.tier - s) / 14)), seq = [], x;
+    for (x = s; x < p.tier; x += stride) seq.push(x);
+    seq.push(p.tier);
+    var i = 0;
+    o.hidden = false;
+    function step() {
+      var last = i === seq.length - 1, tr = seq[i];
+      o.style.setProperty("--h", hue(tr));
+      o.className = (tr >= 28 ? "prb " : "") + (last ? "fin" : "");
+      top.textContent = last ? "昇 格 !!" : "RANK UP…";
+      big.textContent = last ? label(p.tier, p.t) : R[tr][0];
+      jpe.textContent = R[tr][1];
+      big.classList.remove("tick"); void big.offsetWidth; big.classList.add("tick");
+      promoSound(last, i, p);
+      var d = last ? 2400 : (i >= seq.length - 3 ? 360 + (i - (seq.length - 3)) * 240 : 110);
+      i++;
+      promoTimer = setTimeout(last ? endPromo : step, d);
+      if (last) { try { if (navigator.vibrate) navigator.vibrate([80, 40, 80, 40, 240]); } catch (e) {} }
+    }
+    step();
+  }
+
+  function run(n, forced) {
+    var list = [], i;
+    if (forced) list.push(forced); else for (i = 0; i < n; i++) list.push(pull1());
+    n = list.length;
+    apply(list);
+    var best = list.reduce(function (a, b) { return (b.tier > a.tier || (b.tier === a.tier && b.t > a.t)) ? b : a; });
+    var counts = {};
+    list.forEach(function (p) { counts[p.tier] = (counts[p.tier] || 0) + 1; });
+    var newCount = list.filter(function (p) { return p.isNew; }).length;
+    var titled = list.filter(function (p) { return p.t >= 0; });
+
+    var html = '<div class="sumline"><b>' + n + '連 結果</b><span>新規 ' + newCount + ' / 称号付き ' + titled.length + '</span><span class="badge" style="--c:hsl(' + hue(best.tier) + ' 80% 62%)">最高 ' + label(best.tier, best.t) + '</span></div>';
+    var tiers = Object.keys(counts).map(Number).sort(function (a, b) { return b - a; });
+    html += '<div class="chips">' + tiers.map(function (t) { return chip(t, counts[t]); }).join("") + '</div>';
+
+    var delayMs = 0;
+    if (n <= 10) {
+      var asc = list.slice().sort(function (a, b) { return (a.tier - b.tier) || (a.t - b.t); });
+      html += '<div class="grid">' + asc.map(function (p, idx) { return cardHTML(p, idx * 0.16); }).join("") + '</div>';
+      delayMs = asc.length * 160 + 200;
+    } else {
+      var top = list.slice().sort(function (a, b) { return (b.tier - a.tier) || (b.t - a.t); });
+      var seen = {}, show = [];
+      top.forEach(function (p) { var key = p.id + ":" + p.t; if (!seen[key] && show.length < 24) { seen[key] = 1; show.push(p); } });
+      html += '<div class="h3">ベスト</div><div class="grid">' + show.map(function (p, idx) { return cardHTML(p, idx * 0.03); }).join("") + '</div>';
+      var shownSet = show.map(function (p) { return p.id + ":" + p.t; });
+      var extra = titled.slice().sort(function (a, b) { return b.t - a.t; }).filter(function (p) { return shownSet.indexOf(p.id + ":" + p.t) < 0; });
+      var uniq = [], us = {};
+      extra.forEach(function (p) { var key = p.id + ":" + p.t; if (!us[key] && uniq.length < 12) { us[key] = 1; uniq.push(p); } });
+      if (uniq.length) html += '<div class="h3">称号付き</div><div class="grid">' + uniq.map(function (p, idx) { return cardHTML(p, idx * 0.03); }).join("") + '</div>';
+      delayMs = 300;
+    }
+    $("result").innerHTML = html;
+    clearTimeout(flashTimer); endPromo(); endYaju();
+    var promoted = list.filter(function (p) { return p.promo; }).sort(function (a, b) { return (b.tier - a.tier) || (b.t - a.t); })[0];
+    var yajuHit = list.filter(function (p) { return p.tier === YAJU; }).sort(function (a, b) { return b.t - a.t; })[0];
+    gachaSound(list, best, delayMs, n, promoted, yajuHit);
+    if (yajuHit) flashTimer = setTimeout(function () { yajuFx(yajuHit); }, delayMs);
+    else if (promoted) flashTimer = setTimeout(function () { promo(promoted); }, delayMs);
+    else if (best.tier >= 12 || (best.t >= 8)) flashTimer = setTimeout(function () { flash(best); }, delayMs);
+    updateStats();
+    if (!$("viewZ").hidden) renderDex();
+  }
+
+  function updateStats() {
+    var owned = Object.keys(S.col).length;
+    $("stPulls").textContent = S.pulls.toLocaleString("ja-JP");
+    $("stBest").textContent = S.best >= 0 ? R[S.best][0] : "-";
+    $("stDex").textContent = owned + "/" + dexTotal();
+    $("stDbg").hidden = !S.dbg;
+    $("stSnd").querySelector("b").textContent = sndState();
+  }
+  // 隠しレアリティを1つも持っていない間は、分母に含めない
+  function hasYaju() { return ITEMS[YAJU].some(function (it) { return S.col[it.id]; }); }
+  function dexTotal() { return hasYaju() ? TOTAL : TOTAL - PER; }
+
+  function renderDex() {
+    var filter = $("zfilter").value, owned = Object.keys(S.col).length;
+    $("zbar").style.width = (owned / dexTotal() * 100) + "%";
+    $("tlist").innerHTML = T.map(function (t, i) { return '<span class="tl' + (S.tseen.indexOf(i) >= 0 ? " on" : "") + '">' + (S.tseen.indexOf(i) >= 0 ? t : "？？？") + '</span>'; }).join("");
+    var html = "";
+    for (var t = 0; t < NR; t++) {
+      var got = ITEMS[t].filter(function (it) { return S.col[it.id]; }).length;
+      var cards = ITEMS[t].map(function (it) {
+        var e = S.col[it.id];
+        if (filter === "own" && !e) return "";
+        if (filter === "lack" && e) return "";
+        if (!e) return '<div class="card lock" role="button" tabindex="0" data-id="' + it.id + '" data-t="-1" data-lock="1" style="--h:' + hue(t) + ';--fx:0"><span class="ic">' + (t === YAJU ? "■■■" : it.emoji) + '</span><span class="nm">？？？</span><span class="badge">' + (t === YAJU ? "？？？" : R[t][0]) + '</span></div>';
+        return '<div class="' + cls(t, e.t) + '" role="button" tabindex="0" data-id="' + it.id + '" data-t="' + e.t + '" style="--h:' + hue(t) + ';--fx:' + fx(t) + '"><span class="cnt">×' + e.n + '</span><span class="ic">' + it.emoji + '</span><span class="nm">' + it.name + '</span><span class="badge">' + label(t, e.t) + '</span></div>';
+      }).join("");
+      if (!cards) continue;
+      if (t === YAJU && !got) {
+        html += '<div class="sec"><div class="sechead"><span class="badge" style="--c:#3a3a4a;color:#a99bd6">■■■■</span><span class="nm">？？？</span><span class="ct">？/？</span></div><div class="grid">' + cards + '</div></div>';
+        continue;
+      }
+      html += '<div class="sec"><div class="sechead"><span class="badge" style="--c:hsl(' + hue(t) + ' 80% 62%)">' + R[t][0] + '</span><span class="nm">' + R[t][1] + '</span><span class="ct">' + got + '/' + PER + '</span></div><div class="grid">' + cards + '</div></div>';
+    }
+    $("zbody").innerHTML = html || '<div class="empty" style="margin-top:14px">該当するアイテムはありません。</div>';
+  }
+
+  // ---- probability table ----
+  $("ptable").innerHTML = R.slice(0, NORM).map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + fmtP(probs[i]) + '</td></tr>'; }).join("");
+  $("titleNote").textContent = "称号は全アイテムに " + fmtP(TITLE_P) + " の確率で付きます。" + T[0] + " から " + T[NT - 1] + " へ向かうほど出にくくなります。";
+
+  // ---- detail modal ----
+  var DESC = [
+    "どこにでもいる、ごくふつうの存在。でも、君に会えてうれしそうだ。",
+    "ふつうより少しだけ元気。ほんのり光って見えるのは気のせいではない。",
+    "あまり見かけない珍しい存在。持っているとちょっと自慢できる。",
+    "珍しさに磨きがかかった。道ゆく人が思わず二度見する。",
+    "確かな力を秘めたレア。ここからが本当の始まりだ。",
+    "輝きが一段と増した。周囲の空気がピリッと引き締まる。",
+    "選ばれし者だけが手にできる。静かな闘志が背中から立ちのぼる。",
+    "限界の先を知る存在。その眼差しは、すでに次の戦場を見据えている。",
+    "手にした瞬間、世界が静まりかえる。……来た、と誰もが悟る。",
+    "究極の輝き。ガチャ画面が震え、君の心臓が跳ねる音だけが響く。",
+    "常識を超えた力。現れただけで、戦局が塗り替えられる。",
+    "超越者の領域に片足を踏み入れた。空が低くうなり、星々がざわめく。",
+    "語り継がれる伝説そのもの。千年先の吟遊詩人が、その名を歌うだろう。",
+    "伝説をも凌駕する偉大な存在。その足跡は、歴史の余白を黄金に染める。",
+    "奇跡が形を取った姿。起こるはずのない偶然が、君の指先に宿った。",
+    "奇跡を統べる者。確率の女神すら、そっと目をそらした。",
+    "神の領域。祈りも供物も要らない。ただ、そこに在るだけで世界は従う。",
+    "神々が仰ぎ見る存在。天界の門が、君のために音もなく開いた。",
+    "極限を踏み越えた力。理論上の限界値が、静かに書き換えられていく。",
+    "限界という概念そのものを超過した。計器はすべて振り切れ、沈黙した。",
+    "規格外。仕様書にない存在が、いま画面の向こうから歩み出る。",
+    "規格外のさらに外側。追加された力は、もはや誰にも説明できない。",
+    "楽園の扉が開かれた。争いも悲しみもない世界に、ただ光だけが降りそそぐ。",
+    "超越の彼方。時間も空間も、この存在の前ではただの飾りにすぎない。",
+    "頂点の、さらに上。天頂に輝く唯一の星が、君にだけ瞬きを返した。",
+    "終わりにして、すべての完成形。物語の最後のページで、この名が待っている。",
+    "果てなき無限の輪廻。数え続けても、その輝きに終わりは訪れない。",
+    "巨大なる極限の化身。一歩ごとに大地が裂け、重力が頭を垂れる。",
+    "虚無から生まれた極限。光も音も、その中心で静かに溶けて消える。",
+    "未知の数式が命を得た。解こうとした者から順に、答えのない世界へ招かれる。",
+    "あらゆる力の総和。すべての可能性がここに集い、ひとつの名となった。",
+    "絶対。比較も反論も存在しない。ただ、そうであると定められている。",
+    "宇宙そのもの。銀河が呼吸し、君の掌の中で新しい星が産声をあげる。",
+    "神聖にして不可侵。あらゆる世界の創造主が、そっと頭を下げた。",
+    "――――。観測不能。これを見ている君は、本当に君なのか?",
+    "■■■■■。アクセス権限を確認。……ようこそ、裏側へ。"
+  ];
+  var TDESC = [
+    "眠っていた力が目を覚ました。", "触れてはならない力が、そっと封印を破る。", "その名は語り継がれる。", "秩序が崩れ、力だけが残った。",
+    "神の寵愛を一身に受けている。", "次元の壁をすり抜けて現れた。", "本来ここにいてはいけない存在。運営も知らない。", "数値が壊れ、表示がゆがみ、なのに最強。",
+    "本当の姿が解放された。", "極みに至った、究極の完成形。", "すべてを超える。", "これ以上は存在しない。……はずだった。",
+    "光と闇が入れ替わり、強さの意味さえ裏返る。", "世界が禁じた最後の領域に触れた者だけが拝める。", "七色を超えた輝き。全称号の頂点。"
+  ];
+  function jp(n) {
+    if (n >= 1e12) return Math.round(n / 1e12).toLocaleString("ja-JP") + "兆";
+    if (n >= 1e8) return Math.round(n / 1e8).toLocaleString("ja-JP") + "億";
+    if (n >= 1e4) return Math.round(n / 1e4).toLocaleString("ja-JP") + "万";
+    return Math.floor(n).toLocaleString("ja-JP");
+  }
+  function power(tier, t) { return tier === YAJU ? "1145141919" : tier === NORM - 1 ? "測定不能" : jp(100 * Math.pow(2.6, tier) * (t >= 0 ? t + 2 : 1)); }
+  var mTimers = [], lastFocus = null;
+  function clearModal() { mTimers.forEach(function (x) { clearInterval(x); clearTimeout(x); }); mTimers = []; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function openModal(id, t, locked) {
+    var tier = Math.floor(id / 10), it = ITEMS[tier][id % 10], e = S.col[id];
+    var m = $("modal"), box = $("mbox"), fxe = $("mfx");
+    var yj = tier === YAJU, L = fx(tier), rb = tier >= 28 && !yj, unk = tier === NORM - 1;
+    clearModal();
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    m.className = (rb ? "mrb " : "") + (unk ? "munk" : "") + (yj ? "myaju" : "");
+    m.style.setProperty("--h", hue(tier));
+    m.style.setProperty("--lv", L);
+    var fxh = "";
+    if (!locked) {
+      if (tier >= 8) fxh += '<div class="rays" style="--o:' + (0.2 + L * 0.08).toFixed(2) + '"></div>';
+      if (tier >= 16) for (var r = 0; r < 3; r++) fxh += '<span class="ring" style="animation-delay:' + (r * 0.8) + 's"></span>';
+      var N = 6 + tier * 2 + (t >= 0 ? 20 : 0);
+      for (var s = 0; s < N; s++) {
+        var h = yj ? (Math.random() < 0.5 ? 125 : 48) : rb ? Math.floor(rnd(0, 360)) : (t >= 0 && Math.random() < 0.5 ? 45 : Math.floor(hue(tier) + rnd(-25, 25)));
+        var sz = rnd(3, 3 + L * 2);
+        fxh += '<span class="spark" style="left:' + rnd(0, 100).toFixed(1) + '%;width:' + sz.toFixed(1) + 'px;height:' + sz.toFixed(1) + 'px;background:hsl(' + h + ' 95% 68%);box-shadow:0 0 ' + (sz * 2).toFixed(0) + 'px hsl(' + h + ' 95% 65%);--dx:' + rnd(-70, 70).toFixed(0) + 'px;--dur:' + rnd(2.2, 5).toFixed(1) + 's;--dl:' + rnd(0, 2.5).toFixed(1) + 's"></span>';
+      }
+      if (tier >= 12 || t >= 8) fxh += '<div class="burst"></div>';
+      if (yj) {
+        var NUMS = ["810", "114514", "1919", "114", "514", "8", "1", "0", "1145141919"];
+        for (var nn = 0; nn < 22; nn++) {
+          fxh += '<span class="num" style="left:' + rnd(0, 96).toFixed(1) + '%;font-size:' + rnd(12, 46).toFixed(0) + 'px;color:' + (Math.random() < 0.7 ? "#39ff14" : "#ffd700") + ';--dx:' + rnd(-40, 40).toFixed(0) + 'px;--dur:' + rnd(2.4, 5.5).toFixed(1) + 's;--dl:' + rnd(0, 3).toFixed(1) + 's">' + NUMS[Math.floor(Math.random() * NUMS.length)] + '</span>';
+        }
+      }
+    }
+    fxe.innerHTML = fxh;
+    box.classList.remove("shake");
+    if (!locked && (tier >= 20 || t >= 0)) { void box.offsetWidth; box.classList.add("shake"); }
+
+    var cnt = e ? e.n : 0;
+    var showcase = !locked && tier >= 12;
+    var html = (showcase
+      ? '<div class="' + cls(tier, t) + zcls(tier) + ' mshow" style="--h:' + hue(tier) + ';--fx:' + fx(tier) + ';--zl:' + (yj ? 12 : tier - 11) + '"><span class="ic">' + it.emoji + '</span></div>'
+      : '<span class="mic"' + (locked ? ' style="filter:brightness(0) opacity(.5)"' : "") + '>' + (locked && yj ? "■■■" : it.emoji) + '</span>') +
+      '<div class="mname">' + (locked ? "？？？" : it.name) + '</div>' +
+      (it.en && !locked ? '<div class="men">' + it.en + '</div>' : "") +
+      '<div class="mbadge' + (t >= 0 ? " gold" : "") + '" id="mbadge">' + (locked && yj ? "？？？" : label(tier, t)) + '</div>' +
+      '<div class="mrn">' + (locked && yj ? "？？？" : R[tier][1] + ' ・ 排出率 ' + fmtP(probs[tier] / PER)) + '</div>';
+    if (locked) {
+      html += yj ? '<p class="mdesc">アクセス権限がありません。<br>■■■■■■■■■■。</p>' : '<p class="mdesc">まだ出会っていない。<br>引き当てると、ここに物語が刻まれる。</p>';
+    } else {
+      html += '<p class="midesc">' + it.d + '</p>';
+      html += '<div class="mpow"><small>戦闘力</small><b>' + power(tier, t) + '</b></div><p class="mdesc" id="mdesc"></p>';
+      if (t >= 0) html += '<p class="mtd">称号「' + T[t].replace(/・$/, "") + '」 ' + TDESC[t] + '</p>';
+      html += '<div class="mcnt">所持 ×' + cnt + '</div>';
+    }
+    html += '<button class="btn" id="mclose">閉じる</button>';
+    box.innerHTML = html;
+    $("mclose").addEventListener("click", closeModal);
+    $("mclose").focus();
+
+    if (!locked) {
+      var text = DESC[tier], d = $("mdesc");
+      if (tier >= 12) {
+        var i = 0;
+        var iv = setInterval(function () { i++; d.textContent = text.slice(0, i); if (i >= text.length) clearInterval(iv); }, 38);
+        mTimers.push(iv);
+      } else d.textContent = text;
+    }
+    if (yj && !locked) {
+      var yb = $("mbadge"), yw = ["■■■■", "810", "114514", "1919", "YAJU", "Y4JU"], ylab = label(tier, t);
+      mTimers.push(setInterval(function () { yb.textContent = Math.random() < 0.72 ? ylab : yw[Math.floor(Math.random() * yw.length)]; }, 110));
+      yajuSound(false);
+    } else if (!locked) modalSound(tier, t);
+    if (unk) {
+      var glyphs = "?#%&@!ΩΣΛ∞", badge = $("mbadge");
+      mTimers.push(setInterval(function () {
+        if (Math.random() < 0.3) { badge.textContent = "???"; return; }
+        var s2 = "", len = 3 + Math.floor(Math.random() * 4);
+        for (var q = 0; q < len; q++) s2 += glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+        badge.textContent = s2;
+      }, 80));
+    }
+    try { if (navigator.vibrate && !locked) navigator.vibrate(tier >= 24 ? [60, 30, 60, 30, 160] : tier >= 12 ? [60, 30, 90] : 30); } catch (er) {}
+  }
+  function clearClear() { /* typewriter finished; keep other timers */ }
+  function closeModal() {
+    clearModal();
+    $("modal").hidden = true;
+    $("mfx").innerHTML = "";
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+  function cardOpen(c) { openModal(+c.dataset.id, +c.dataset.t, !!c.dataset.lock); }
+  document.addEventListener("click", function (ev) {
+    var c = ev.target.closest && ev.target.closest(".card[data-id]");
+    if (c) { cardOpen(c); return; }
+    if (!$("modal").hidden && (ev.target.id === "modal" || ev.target.id === "mback" || ev.target.id === "mfx")) closeModal();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && !$("modal").hidden) { closeModal(); return; }
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList && ev.target.classList.contains("card") && ev.target.dataset.id) { ev.preventDefault(); cardOpen(ev.target); }
+  });
+
+  // ---- events ----
+  $("b10").addEventListener("click", function () { run(10); });
+  $("b100").addEventListener("click", function () { run(100); });
+  $("b1000").addEventListener("click", function () { run(1000); });
+  $("b10000").addEventListener("click", function () { run(10000); });
+  $("b100000").addEventListener("click", function () { run(100000); });
+  $("promo").addEventListener("click", endPromo);
+  function tab(z) {
+    $("viewG").hidden = z; $("viewZ").hidden = !z;
+    $("tabG").setAttribute("aria-selected", String(!z)); $("tabZ").setAttribute("aria-selected", String(z));
+    if (z) renderDex();
+  }
+  $("tabG").addEventListener("click", function () { tab(false); });
+  $("tabZ").addEventListener("click", function () { tab(true); });
+  $("zfilter").addEventListener("change", renderDex);
+
+  // ---- 通常ガチャのサウンド: ティック音 → 結果 → レアリティに応じた大当たり音 ----
+  var NBUF = null;
+  function nbuf(c) {
+    if (!NBUF || NBUF.sampleRate !== c.sampleRate) {
+      NBUF = c.createBuffer(1, Math.floor(c.sampleRate * 1.6), c.sampleRate);
+      var d = NBUF.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    return NBUF;
+  }
+  function sfx(fn) {
+    var c = ac(); if (!c) return;
+    var go = function () { try { fn(c); } catch (e) {} };
+    if (c.state !== "running") { try { c.resume().then(go).catch(function () {}); } catch (e) {} } else go();
+  }
+  function mix(c, v) { var g = c.createGain(); g.gain.value = v; g.connect(c.destination); return g; }
+  function tone(c, out, type, f0, f1, t, dur, vol) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sweep(c, out, t, dur, fa, fb, vol, type) {
+    var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = nbuf(c); f.type = type || "bandpass"; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(fa, t); f.frequency.exponentialRampToValueAtTime(fb, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(0.06, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function hz(semi) { return 261.63 * Math.pow(2, semi / 12); }
+  function lvl(tier) { return tier >= 28 ? 5 : tier >= 24 ? 4 : tier >= 20 ? 3 : tier >= 16 ? 2 : tier >= 12 ? 1 : 0; }
+  function ticks(c, out, t, n) {
+    var cnt = n <= 10 ? 6 : n <= 100 ? 9 : n <= 1000 ? 12 : 15;
+    for (var i = 0; i < cnt; i++) tone(c, out, "square", 280 * Math.pow(1.09, i), 0, t + i * 0.045, 0.05, 0.05);
+  }
+  function plink(c, out, t, tier, vol) { tone(c, out, "triangle", hz((tier % 7) * 2 + 7), 0, t, 0.2, vol); }
+  // レアリティが上がるほど音数・低音・ノイズ・きらめきが増える(LR以上)
+  function reveal(c, out, t, tier, titled) {
+    var L = lvl(tier), notes = [0, 4, 7, 12, 16, 19, 24, 28], cnt = Math.min(8, 3 + L), i;
+    for (i = 0; i < cnt; i++) tone(c, out, L < 2 ? "triangle" : "sawtooth", hz(notes[i]), 0, t + i * 0.07, 0.5 + L * 0.12, L < 2 ? 0.12 : 0.05);
+    if (L >= 1) tone(c, out, "sine", 90, 38, t, 0.7 + L * 0.1, 0.3 + L * 0.06);
+    if (L >= 2) sweep(c, out, t, 0.9, 800, 6000, 0.16, "bandpass");
+    if (L >= 3) sweep(c, out, t, 1.3, 9000, 1500, 0.2, "highpass");
+    if (L >= 4) for (i = 0; i < 8; i++) tone(c, out, "sine", hz(24 + notes[i % 7]), 0, t + 0.3 + i * 0.05, 0.4, 0.05);
+    if (L >= 5) {
+      [1, 1.006, 0.994].forEach(function (d) { tone(c, out, "sawtooth", hz(-12) * d, 0, t, 1.8, 0.05); });
+      tone(c, out, "sine", 60, 30, t, 1.6, 0.4);
+    }
+    if (titled) [1760, 2349, 2637, 3136].forEach(function (f, j) { tone(c, out, "sine", f, 0, t + 0.12 + j * 0.06, 0.45, 0.05); });
+  }
+  function gachaSound(list, best, delayMs, n, promoted, yajuHit) {
+    sfx(function (c) {
+      var out = mix(c, 0.7), t = c.currentTime + 0.02;
+      ticks(c, out, t, n);
+      if (n <= 10) {
+        list.slice().sort(function (a, b) { return (a.tier - b.tier) || (a.t - b.t); }).forEach(function (p, idx) { if (p.tier < 12) plink(c, out, t + 0.12 + idx * 0.16, p.tier, 0.1); });
+      } else if (best.tier < 12) plink(c, out, t + 0.35, best.tier, 0.12);
+      if (yajuHit || promoted) return;
+      if (best.tier >= 12 || best.t >= 8) reveal(c, out, t + Math.max(0.1, delayMs / 1000), best.tier, best.t >= 0);
+    });
+  }
+  function promoSound(last, i, p) {
+    sfx(function (c) {
+      var out = mix(c, 0.65), t = c.currentTime + 0.01;
+      if (last) reveal(c, out, t, p.tier, p.t >= 0);
+      else tone(c, out, "square", 330 * Math.pow(1.045, i), 0, t, 0.06, 0.07);
+    });
+  }
+  function modalSound(tier, title) {
+    sfx(function (c) {
+      var out = mix(c, 0.5), t = c.currentTime + 0.01;
+      if (tier < 12) { plink(c, out, t, tier, 0.14); plink(c, out, t + 0.08, tier + 2, 0.1); } else reveal(c, out, t, tier, title >= 0);
+    });
+  }
+
+  // ---- YAJU: サウンド(低音・ノイズ・電子音) ----
+  var AC = null;
+  function ac() {
+    if (S.mute) return null;
+    try {
+      if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); }
+      if (AC.state === "suspended") AC.resume();
+      return AC;
+    } catch (e) { return null; }
+  }
+  // 音は「クリック/タッチ終了/キー入力」の中でないと解禁されない(pointerdownでは不可)。無音を1回鳴らして解禁する
+  function unlockAudio() {
+    var c = ac(); if (!c) return;
+    try {
+      var b = c.createBuffer(1, 1, 22050), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination); s.start(0);
+    } catch (e) {}
+  }
+  ["click", "touchend", "keydown"].forEach(function (n) { document.addEventListener(n, unlockAudio, true); });
+  function sndState() {
+    if (S.mute) return "OFF";
+    if (!AC) return "ON";
+    return AC.state === "running" ? "ON" : "ブロック中";
+  }
+  function yajuSound(full) {
+    var c = ac(); if (!c) return;
+    if (c.state !== "running") { try { c.resume().then(function () { playYaju(c, full); }).catch(function () {}); } catch (e) {} return; }
+    playYaju(c, full);
+  }
+  function testBeep() {
+    var c = ac(); if (!c) return;
+    function go() {
+      try {
+        var t = c.currentTime + 0.02, o = c.createOscillator(), g = c.createGain();
+        o.type = "square"; o.frequency.setValueAtTime(810, t); o.frequency.setValueAtTime(1145, t + 0.1);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.3);
+      } catch (e) {}
+      setTimeout(updateStats, 300);
+    }
+    if (c.state !== "running") { try { c.resume().then(go).catch(updateStats); } catch (e) {} } else go();
+  }
+  function playYaju(c, full) {
+    try {
+      var t0 = c.currentTime + 0.03, dur = full ? 3.4 : 1.7, i;
+      var out = c.createGain(); out.gain.value = full ? 0.55 : 0.35; out.connect(c.destination);
+      // 低音: 唸るサブベース
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(96, t0); o.frequency.exponentialRampToValueAtTime(32, t0 + dur * 0.7);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.95, t0 + 0.06); g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.1);
+      var o2 = c.createOscillator(), g2 = c.createGain(), lp = c.createBiquadFilter();
+      o2.type = "sawtooth"; o2.frequency.setValueAtTime(48, t0); o2.frequency.linearRampToValueAtTime(41, t0 + dur);
+      lp.type = "lowpass"; lp.frequency.value = 180;
+      g2.gain.setValueAtTime(0.0001, t0); g2.gain.linearRampToValueAtTime(0.35, t0 + 0.2); g2.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o2.connect(lp); lp.connect(g2); g2.connect(out); o2.start(t0); o2.stop(t0 + dur + 0.1);
+      // ノイズ: 帯域を変えながらのバースト
+      var nb = c.createBuffer(1, Math.floor(c.sampleRate * 0.4), c.sampleRate), data = nb.getChannelData(0);
+      for (i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      var bursts = full ? 10 : 4;
+      for (i = 0; i < bursts; i++) {
+        var s = c.createBufferSource(), f = c.createBiquadFilter(), gg = c.createGain(), st = t0 + Math.random() * dur * 0.85;
+        s.buffer = nb; f.type = "bandpass"; f.frequency.value = 400 + Math.random() * 5200; f.Q.value = 2.5;
+        gg.gain.setValueAtTime(0.0001, st); gg.gain.linearRampToValueAtTime(0.5, st + 0.01); gg.gain.exponentialRampToValueAtTime(0.0001, st + 0.06 + Math.random() * 0.14);
+        s.connect(f); f.connect(gg); gg.connect(out); s.start(st); s.stop(st + 0.3);
+      }
+      // 電子音: 810 / 1145 / 514 / 1919 Hz のビープ列
+      var notes = [810, 1145, 514, 1919, 810, 2400, 1145, 514, 1919, 810];
+      var count = full ? notes.length : 5;
+      for (i = 0; i < count; i++) {
+        var b = c.createOscillator(), bg = c.createGain(), bs = t0 + 0.25 + i * (full ? 0.12 : 0.15);
+        b.type = i % 2 ? "square" : "triangle"; b.frequency.setValueAtTime(notes[i], bs);
+        bg.gain.setValueAtTime(0.0001, bs); bg.gain.linearRampToValueAtTime(0.08, bs + 0.005); bg.gain.exponentialRampToValueAtTime(0.0001, bs + 0.07);
+        b.connect(bg); bg.connect(out); b.start(bs); b.stop(bs + 0.09);
+      }
+    } catch (e) {}
+  }
+
+  // ---- YAJU: 画面グリッチ + 数字の乱舞 ----
+  var yjRaf = 0, yjTimer = null;
+  function endYaju() {
+    cancelAnimationFrame(yjRaf); clearTimeout(yjTimer);
+    var o = $("yaju"); if (o) o.hidden = true;
+  }
+  function yajuFx(p) {
+    var o = $("yaju"), cv = $("yjCv"), cx = cv.getContext("2d");
+    var reduce = false; try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    o.hidden = false;
+    var W = cv.width = window.innerWidth, H = cv.height = window.innerHeight;
+    cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
+    $("yjBig").textContent = "YAJU"; $("yjBig").setAttribute("data-t", "YAJU");
+    $("yjSub").textContent = label(p.tier, p.t) + " ／ " + p.name;
+    var tears = "";
+    for (var i = 0; i < 7; i++) tears += '<div class="tear" style="top:' + rnd(0, 96).toFixed(1) + '%;height:' + rnd(1, 7).toFixed(1) + '%;animation-delay:' + rnd(0, 0.35).toFixed(2) + 's;animation-duration:' + rnd(0.2, 0.6).toFixed(2) + 's"></div>';
+    $("yjTears").innerHTML = tears;
+    yajuSound(true);
+    try { if (navigator.vibrate) navigator.vibrate([60, 30, 60, 30, 60, 30, 300]); } catch (e) {}
+    var NUMS = ["810", "114514", "1919", "114", "514", "8", "1", "0", "810810", "1145141919", "4545", "364364"];
+    var start = performance.now(), total = reduce ? 1500 : 4200;
+    function draw(now) {
+      var el = now - start, count = Math.min(28, 6 + el / 90), j;
+      cx.fillStyle = "rgba(0,0,0,.3)"; cx.fillRect(0, 0, W, H);
+      for (j = 0; j < count; j++) {
+        var sz = 12 + Math.random() * Math.random() * 96, r = Math.random();
+        cx.font = "900 " + sz.toFixed(0) + "px 'Zen Kaku Gothic New', monospace";
+        cx.fillStyle = r < 0.55 ? "#39ff14" : r < 0.88 ? "#ffd700" : "#ffffff";
+        cx.globalAlpha = 0.3 + Math.random() * 0.7;
+        cx.fillText(NUMS[Math.floor(Math.random() * NUMS.length)], Math.random() * W, Math.random() * H);
+      }
+      cx.globalAlpha = 1;
+      if (Math.random() < 0.6) { // 横スライスをずらす
+        var sy = Math.random() * H, sh = 8 + Math.random() * 70;
+        cx.drawImage(cv, 0, sy, W, sh, (Math.random() - 0.5) * 90, sy, W, sh);
+      }
+    }
+    function frame(now) { draw(now); if (now - start < total) yjRaf = requestAnimationFrame(frame); }
+    if (reduce) draw(start + 1200); else yjRaf = requestAnimationFrame(frame);
+    yjTimer = setTimeout(endYaju, total);
+  }
+  $("yaju").addEventListener("click", endYaju);
+  $("stSnd").addEventListener("click", function () { S.mute = !S.mute; save(); updateStats(); if (!S.mute) testBeep(); });
+
+  // ---- debug mode ----
+  $("dbgTier").innerHTML = R.map(function (r, i) { return '<option value="' + i + '">' + (i + 1) + ". " + r[0] + " " + r[1] + '</option>'; }).join("");
+  $("dbgTitle").innerHTML = '<option value="-1">称号なし</option>' + T.map(function (t, i) { return '<option value="' + i + '">' + t + '</option>'; }).join("");
+  // 演出プレビュー(記録なし)
+  $("dbgPvTier").innerHTML = $("dbgTier").innerHTML;
+  $("dbgPvTitle").innerHTML = $("dbgTitle").innerHTML;
+  function fillPvItems() {
+    var tr = +$("dbgPvTier").value;
+    $("dbgPvItem").innerHTML = ITEMS[tr].map(function (it, i) { return '<option value="' + i + '">' + it.emoji + " " + it.name + '</option>'; }).join("");
+  }
+  $("dbgPvTier").addEventListener("change", fillPvItems);
+  fillPvItems();
+  function pvItem() {
+    var tr = +$("dbgPvTier").value, it = ITEMS[tr][+$("dbgPvItem").value] || ITEMS[tr][0];
+    return { id: it.id, tier: tr, name: it.name, emoji: it.emoji, t: +$("dbgPvTitle").value, isNew: false, up: false };
+  }
+  $("pvResult").addEventListener("click", function () {
+    var p = pvItem(); endPromo(); endYaju();
+    if (p.tier === YAJU) { yajuFx(p); return; }
+    flash(p);
+    sfx(function (c) { reveal(c, mix(c, 0.7), c.currentTime + 0.05, p.tier, p.t >= 0); });
+  });
+  $("pvPromo").addEventListener("click", function () { var p = pvItem(); endYaju(); endPromo(); promo(p); });
+  $("pvModal").addEventListener("click", function () { var p = pvItem(); openModal(p.id, p.t, false); });
+  $("dbgAll").addEventListener("click", function () {
+    ITEMS.forEach(function (arr) { arr.forEach(function (it) { if (!S.col[it.id]) S.col[it.id] = { n: 1, t: -1 }; }); });
+    S.best = NR - 1; S.dbg = true; save(); updateStats(); renderDex();
+  });
+  $("dbgTitles").addEventListener("click", function () {
+    ITEMS.forEach(function (arr) { arr.forEach(function (it) { var e = S.col[it.id] || (S.col[it.id] = { n: 1, t: -1 }); e.t = NT - 1; }); });
+    S.tseen = T.map(function (x, i) { return i; });
+    S.best = NR - 1; S.dbg = true; save(); updateStats(); renderDex();
+  });
+  $("dbgPull").addEventListener("click", function () {
+    S.dbg = true;
+    tab(false);
+    run(1, makePull(+$("dbgTier").value, +$("dbgTitle").value));
+  });
+  var armed = false, rt = null;
+  $("reset").addEventListener("click", function () {
+    var b = $("reset");
+    if (!armed) { armed = true; b.textContent = "本当に消す(もう一度押す)"; rt = setTimeout(function () { armed = false; b.textContent = "データを消す"; }, 3000); return; }
+    clearTimeout(rt); armed = false; b.textContent = "データを消す";
+    S = { col: {}, pulls: 0, best: -1, tseen: [], dbg: false, mute: !!S.mute }; save(); updateStats(); renderDex();
+    $("result").innerHTML = '<div class="empty">ボタンを押して、まずは10連。</div>';
+  });
+  updateStats();
+})();
+</script>
+
+</body></html>
