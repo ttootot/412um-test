@@ -1,4 +1,3 @@
-
 <div class="page-directory">
   <header class="directory-header">
     <div class="directory-eyebrow">
@@ -17,11 +16,14 @@
   <section class="directory-content">
     <div class="directory-section-header">
       <span class="section-title">ALL PAGES</span>
-      <span id="page-count" class="page-count">LOADING</span>
+      <span id="page-count" class="page-count">04 PAGES</span>
     </div>
 
-    <div id="page-links" class="page-grid" aria-live="polite">
-      <div class="loading-message">Loading pages...</div>
+    <div id="page-links" class="page-grid">
+      <a class="page-card" href="abyssdigger.html" style="--i: 0"><span class="page-card-name">abyssdigger</span><span class="page-card-arrow">↗</span></a>
+      <a class="page-card" href="dopagacha35.html" style="--i: 1"><span class="page-card-name">dopagacha35</span><span class="page-card-arrow">↗</span></a>
+      <a class="page-card" href="gakusyu-kanri.html" style="--i: 2"><span class="page-card-name">gakusyu-kanri</span><span class="page-card-arrow">↗</span></a>
+      <a class="page-card" href="seikeisi.html" style="--i: 3"><span class="page-card-name">seikeisi</span><span class="page-card-arrow">↗</span></a>
     </div>
   </section>
 
@@ -233,14 +235,6 @@
     transform: translate(3px, -3px);
   }
 
-  .loading-message,
-  .empty-message {
-    grid-column: 1 / -1;
-    padding: 30px 0;
-    color: var(--muted);
-    font-size: 13px;
-  }
-
   .directory-footer {
     display: flex;
     justify-content: space-between;
@@ -301,116 +295,3 @@
     }
   }
 </style>
-
-<script>
-(async () => {
-  const container = document.getElementById("page-links");
-  const count = document.getElementById("page-count");
-
-  try {
-    const response = await fetch("./", {
-      cache: "no-store"
-    });
-
-    if (!response.ok) {
-      throw new Error("Directory listing unavailable");
-    }
-
-    const html = await response.text();
-    const doc = new DOMParser().parseFromString(
-      html,
-      "text/html"
-    );
-
-    const currentDir = new URL("./", location.href);
-    const indexPath = new URL(
-      "index.html",
-      currentDir
-    ).pathname.toLowerCase();
-
-    const pages = new Map();
-
-    [...doc.querySelectorAll("a[href]")].forEach(a => {
-      const url = new URL(
-        a.getAttribute("href"),
-        currentDir
-      );
-
-      const relativePath = url.pathname.slice(
-        currentDir.pathname.length
-      );
-
-      if (
-        url.origin !== currentDir.origin ||
-        !url.pathname.startsWith(currentDir.pathname) ||
-        relativePath.length === 0 ||
-        relativePath.includes("/") ||
-        !/\.html$/i.test(url.pathname) ||
-        url.pathname.toLowerCase() === indexPath
-      ) {
-        return;
-      }
-
-      const fileName = decodeURIComponent(
-        url.pathname.split("/").pop()
-      );
-
-      pages.set(url.pathname, {
-        href: url.href,
-        name: fileName.replace(/\.html$/i, "")
-      });
-    });
-
-    const sortedPages = [...pages.values()].sort(
-      (a, b) =>
-        a.name.localeCompare(b.name, "ja", {
-          numeric: true,
-          sensitivity: "base"
-        })
-    );
-
-    container.replaceChildren();
-    count.textContent =
-      String(sortedPages.length).padStart(2, "0") +
-      " PAGES";
-
-    if (sortedPages.length === 0) {
-      const empty = document.createElement("div");
-      empty.className = "empty-message";
-      empty.textContent = "No pages found.";
-      container.appendChild(empty);
-      return;
-    }
-
-    sortedPages.forEach((page, index) => {
-      const link = document.createElement("a");
-      link.className = "page-card";
-      link.href = page.href;
-      link.style.setProperty("--i", index);
-
-      const name = document.createElement("span");
-      name.className = "page-card-name";
-      name.textContent = page.name;
-
-      const arrow = document.createElement("span");
-      arrow.className = "page-card-arrow";
-      arrow.textContent = "↗";
-
-      link.append(name, arrow);
-      container.appendChild(link);
-    });
-
-  } catch (error) {
-    console.error(error);
-
-    count.textContent = "ERROR";
-
-    const message = document.createElement("div");
-    message.className = "empty-message";
-    message.textContent =
-      "ページ一覧を取得できません。サーバーの設定を確認してください。";
-
-    container.replaceChildren(message);
-  }
-})();
-</script>
