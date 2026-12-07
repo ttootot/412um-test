@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>単語カード</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --text:#1f2937; --muted:#5b6475; --line:#d9deea;
+  --primary:#2f5bd8; --primary-d:#2347b0; --ok:#1b7f4b; --ok-bg:#e6f5ec; --ng:#c0392b; --ng-bg:#fdeceb;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;line-height:1.6;overflow-x:hidden}
+.app{max-width:680px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.25rem;margin:8px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:1rem;margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{flex:1 1 140px;position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:12px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;font-weight:600;min-height:48px}
+.seg small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.seg input:checked + span{border-color:var(--primary);background:#eaf0ff;color:var(--primary-d)}
+.seg input:focus-visible + span{outline:3px solid #9bb4ff}
+button{font:inherit;cursor:pointer;border-radius:10px;border:2px solid transparent;min-height:52px;padding:10px 16px;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:not(:disabled):hover{background:var(--primary-d)}
+.btn-sub{background:#fff;color:var(--text);border-color:var(--line)}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-ng{background:var(--ng);color:#fff}
+.btn-danger{background:#fff;color:var(--ng);border-color:var(--ng)}
+button:focus-visible{outline:3px solid #9bb4ff;outline-offset:2px}
+.full{width:100%}
+.note{font-size:.9rem;color:var(--muted);margin:8px 0 0}
+.msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--ng-bg);color:var(--ng);font-weight:600}
+.msg:empty{display:none}
+.wrongcount{font-size:1.05rem}
+.wrongcount b{font-size:1.4rem;color:var(--ng)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:.78rem;background:#e8ecf6;color:#33405c;border-radius:999px;padding:3px 10px;font-weight:600}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:700}
+.stats .c{color:var(--ok)} .stats .w{color:var(--ng)}
+.bar{height:10px;background:#e3e8f3;border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar > div{height:100%;width:0;background:var(--primary);transition:width .25s}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;min-height:300px;padding:20px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;margin-bottom:14px;word-break:break-word}
+.card.back{border-color:var(--primary);background:#f7f9ff}
+.card.ok{border-color:var(--ok);background:var(--ok-bg)}
+.card.ng{border-color:var(--ng);background:var(--ng-bg)}
+.side{font-size:.78rem;font-weight:700;color:#fff;background:var(--muted);border-radius:6px;padding:2px 10px}
+.card.back .side{background:var(--primary)}
+.num{font-size:1rem;color:var(--muted);font-weight:700}
+.meaning{font-size:1.45rem;font-weight:700}
+.meaning.long{font-size:1.15rem;text-align:left}
+.spell{font-size:2.6rem;font-weight:800;color:var(--primary-d);letter-spacing:.02em;overflow-wrap:anywhere}
+.spell.long{font-size:1.9rem}
+.example{font-size:1.1rem;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+.example mark{background:none;color:var(--ng);font-weight:800}
+.hint{font-size:1rem;font-weight:700;color:var(--primary-d);background:#eaf0ff;border-radius:8px;padding:4px 12px}
+.verdict{font-weight:800}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stack{display:grid;gap:10px;margin-bottom:10px}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.foot button{flex:1 1 150px;min-height:46px;font-size:.9rem}
+.result{text-align:center}
+.result .big{font-size:2.4rem;font-weight:800;color:var(--primary-d)}
+.result .row{display:flex;justify-content:center;gap:24px;font-size:1.1rem;font-weight:700;margin:12px 0 18px}
+.modal{position:fixed;inset:0;background:rgba(20,28,45,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
+.modal-box{background:#fff;border-radius:14px;padding:20px;max-width:420px;width:100%}
+.modal-box p{margin:0 0 16px;font-weight:600}
+.modal-box .grid2{margin-bottom:0}
+[hidden]{display:none !important}
+@media (max-width:420px){.spell{font-size:2.1rem}.meaning{font-size:1.25rem}.card{min-height:260px}}
+@media (prefers-reduced-motion:reduce){.bar > div{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1><span id="app-title"></span> <span id="app-range" style="font-weight:600;color:var(--muted)"></span></h1>
+
+  <!-- 設定画面 -->
+  <section id="setup">
+    <div class="panel">
+      <h2>① カード形式</h2>
+      <div class="seg" id="seg-card"></div>
+    </div>
+    <div class="panel">
+      <h2>② 学習範囲</h2>
+      <div class="seg">
+        <label><input type="radio" name="scope" value="all" checked><span>全単語<small id="all-sub"></small></span></label>
+        <label><input type="radio" name="scope" value="wrong"><span>間違えた単語<small>間違いを押した単語のみ</small></span></label>
+      </div>
+      <p class="note wrongcount">現在の間違い単語：<b id="wrong-count">0</b> 語</p>
+    </div>
+    <div class="panel">
+      <h2>③ 出題順</h2>
+      <div class="seg">
+        <label><input type="radio" name="order" value="seq" checked><span>番号順<small id="seq-sub"></small></span></label>
+        <label><input type="radio" name="order" value="random"><span>ランダム<small>開始時にシャッフル</small></span></label>
+      </div>
+    </div>
+    <button class="btn-primary full" id="btn-start" type="button">学習を始める</button>
+    <div class="msg" id="setup-msg" role="alert" aria-live="assertive"></div>
+    <div style="margin-top:18px">
+      <button class="btn-danger full" id="btn-reset-wrong" type="button">間違いリストをリセット</button>
+      <p class="note" id="storage-note"></p>
+    </div>
+  </section>
+
+  <!-- 学習画面 -->
+  <section id="study" hidden>
+    <div class="meta" id="meta"></div>
+    <div class="stats">
+      <span id="progress-text"></span>
+      <span><span class="c" id="stat-ok">正解 0</span>　<span class="w" id="stat-ng">間違い 0</span></span>
+    </div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div id="bar-fill"></div></div>
+
+    <div class="card" id="card" aria-live="polite"></div>
+
+    <div class="stack">
+      <button class="btn-primary" id="btn-reveal" type="button">答えを見る</button>
+    </div>
+    <div class="grid2">
+      <button class="btn-ok" id="btn-correct" type="button" disabled>◯ 正解</button>
+      <button class="btn-ng" id="btn-wrong" type="button" disabled>✕ 間違い</button>
+    </div>
+    <div class="foot">
+      <button class="btn-sub" id="btn-restart" type="button">最初からやり直す</button>
+      <button class="btn-danger" id="btn-home" type="button">■ 中断して設定に戻る</button>
+    </div>
+  </section>
+
+  <!-- 確認ダイアログ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+      <p id="modal-msg"></p>
+      <div class="grid2">
+        <button class="btn-sub" id="modal-no" type="button">キャンセル</button>
+        <button class="btn-primary" id="modal-yes" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <section id="result" hidden>
+    <div class="panel result">
+      <h2>学習結果</h2>
+      <div class="big" id="res-rate"></div>
+      <div class="row">
+        <span>出題数 <span id="res-total"></span></span>
+        <span style="color:var(--ok)">正解 <span id="res-ok"></span></span>
+        <span style="color:var(--ng)">間違い <span id="res-ng"></span></span>
+      </div>
+      <div class="stack">
+        <button class="btn-primary" id="res-again" type="button">もう一度挑戦する</button>
+        <button class="btn-ng" id="res-wrong" type="button">間違えた単語だけで挑戦する</button>
+        <button class="btn-sub" id="res-home" type="button">設定画面に戻る</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ===== CONFIG_START（セットごとに書き換える） ===== */
+const CONFIG = {
+  title: "世界史用語カード",
+  range: "",
+  storageKey: "vocab_sekaishi_wrong_v1",
+  modes: ["normal", "reverse"],
+  termLabel: "用語"
+};
+/* ===== CONFIG_END ===== */
+
+/* ===== DATA_START（number/word/meaning は必須。example と targetInExample は cloze を使うときだけ必須） ===== */
+const WORDS = [
+  {"number": 1, "word": "オスマン帝国", "meaning": "16世紀にヨーロッパ・アジア・アフリカへ勢力を広げたイスラーム帝国。17世紀以降は領土縮小と列強の圧力に直面し、タンジマートなどの改革を進めた。"},
+  {"number": 2, "word": "第2次ウィーン包囲", "meaning": "1683年。オスマン帝国がウィーン攻略に失敗した事件。以後の後退を象徴し、1699年のカルロヴィッツ条約による領土割譲につながる。"},
+  {"number": 3, "word": "カルロヴィッツ条約", "meaning": "1699年。オスマン帝国がハンガリーなどをオーストリアに割譲した条約。帝国のヨーロッパ方面での後退を示す。"},
+  {"number": 4, "word": "タンジマート", "meaning": "1839〜1876年のオスマン帝国の西欧化改革。司法・行政・財政・軍事などを改め、近代国家化を目指したが、列強の圧力を解消できなかった。"},
+  {"number": 5, "word": "アブデュルメジト1世", "meaning": "タンジマート期のオスマン帝国スルタン。司法・行政・財政・軍事の改革を進めた。"},
+  {"number": 6, "word": "オスマン帝国憲法", "meaning": "1876年に発布されたオスマン帝国最初の憲法。二院制議会や大臣責任制などを定め、立憲政治を導入する試みだった。"},
+  {"number": 7, "word": "ムハンマド=アリー", "meaning": "1805年にエジプトで実権を握った軍人・太守。マムルークを抑え、軍事・教育などの近代化を進めた。"},
+  {"number": 8, "word": "マムルーク", "meaning": "エジプトで大きな力を持っていた軍人層。ムハンマド=アリーは旧勢力であるマムルークを抑えて支配を確立した。"},
+  {"number": 9, "word": "ワッハーブ王国", "meaning": "アラビア半島に成立した王国。1818年、ムハンマド=アリーの軍によって滅ぼされた。"},
+  {"number": 10, "word": "エジプト・オスマン戦争", "meaning": "1831〜33年、1839〜40年に起きたエジプトとオスマン帝国の戦争。エジプトのムハンマド=アリー家の世襲支配が認められる方向へ進んだ。"},
+  {"number": 11, "word": "スエズ運河", "meaning": "1869年に開通した地中海と紅海を結ぶ運河。欧亜航路の要衝となり、エジプトの財政問題と列強の介入を結びつけた。"},
+  {"number": 12, "word": "レセップス", "meaning": "スエズ運河建設を進めたフランス人。運河開通後、エジプトの財政と欧州列強の利害が結びついた。"},
+  {"number": 13, "word": "ウラービー運動", "meaning": "1881〜82年のエジプトの反乱・運動。財政難と外国の影響への不満を背景に起こり、鎮圧後はイギリス軍の占領・実質支配が強まった。"},
+  {"number": 14, "word": "カージャール朝", "meaning": "1796〜1925年のイラン王朝。ロシアの南下に敗れ、1828年のトルコマンチャーイ条約で領土割譲と治外法権承認を迫られた。"},
+  {"number": 15, "word": "トルコマンチャーイ条約", "meaning": "1828年。イランのカージャール朝がロシアに敗れて結んだ条約。東アルメニアなどを割譲し、ロシアに治外法権を認めた。"},
+  {"number": 16, "word": "バーブ教徒の反乱", "meaning": "1848〜50年、イランで農民を中心に起きた宗教運動。外国勢力の支配と政府への反発を含んだが鎮圧された。"},
+  {"number": 17, "word": "アフガン戦争", "meaning": "1838〜42年、1878〜80年、1919年の対英戦争。ロシアの南下を警戒するイギリスの介入と結びつき、第2次戦争後はイギリスの影響下に置かれた。"},
+  {"number": 18, "word": "東インド会社", "meaning": "イギリスの貿易会社。インドでは商業活動から徴税・軍事・行政を担う支配者へ変化し、1858年に解散してインドはイギリス政府の直轄統治へ移った。"},
+  {"number": 19, "word": "アンボイナ事件", "meaning": "1623年、東南アジアの香辛料貿易をめぐる事件。これ以後、イギリス東インド会社はインド経営に重点を置くようになった。"},
+  {"number": 20, "word": "ムガル帝国", "meaning": "インドを広く支配したイスラーム王朝。17世紀前半に最盛期を迎えたが、アウラングゼーブ期以後は地域勢力との対立と統合力の低下が進み、1858年に滅亡した。"},
+  {"number": 21, "word": "アウラングゼーブ", "meaning": "17世紀後半のムガル帝国皇帝。イスラーム教を重視する政策を進め、ヒンドゥー教徒の地域勢力との対立を深めた。"},
+  {"number": 22, "word": "カルナータカ戦争", "meaning": "1744〜1763年、インド南部での英仏の勢力争い。イギリスのインド支配拡大につながった。"},
+  {"number": 23, "word": "プラッシーの戦い", "meaning": "1757年。七年戦争中、イギリス東インド会社がフランス側と結んだベンガル勢力を破った戦い。イギリスのベンガル支配を確かなものにした。"},
+  {"number": 24, "word": "ベンガル", "meaning": "インド東部の地域。プラッシーの戦い後、東インド会社はここで徴税権を得て、商業会社から統治機関へ変わる足がかりを得た。"},
+  {"number": 25, "word": "マイソール戦争", "meaning": "1767〜1799年、東インド会社が南インドのマイソール王国を破った一連の戦争。会社の南インド支配を拡大した。"},
+  {"number": 26, "word": "マラーター戦争", "meaning": "1775〜1818年に3回行われた戦争。東インド会社が西インドへの支配を広げる過程で重要だった。"},
+  {"number": 27, "word": "シク戦争", "meaning": "1845〜1849年の戦争。東インド会社によるインド北西部支配の拡大に関係した。"},
+  {"number": 28, "word": "1813年特許状法", "meaning": "東インド会社のインド貿易独占を廃止した法律（プリントでは茶を除くと注記）。会社の商業独占が縮小した。"},
+  {"number": 29, "word": "1833年特許状法", "meaning": "東インド会社の領土を国王に委ね、会社の商業活動を停止する方向を定めた法律。1834年に会社は商業活動を停止した。"},
+  {"number": 30, "word": "インド大反乱（セポイの反乱）", "meaning": "1857〜1859年。東インド会社のインド人傭兵の反乱が大土地所有者や農民にも広がり、旧ムガル皇帝の復権を掲げた。鎮圧後、会社は解散された。"},
+  {"number": 31, "word": "ムガル帝国の滅亡", "meaning": "1858年。インド大反乱の鎮圧後、ムガル帝国の統治が終わった。東インド会社も解散し、イギリス政府の直轄統治へ移った。"},
+  {"number": 32, "word": "インド帝国", "meaning": "1877年に成立。イギリス国王ヴィクトリア女王が皇帝を兼ね、直轄領と藩王国を含む統治体制をとった。"},
+  {"number": 33, "word": "オランダ東インド会社（VOC）", "meaning": "1602年設立。東南アジアの香辛料貿易を独占し、ジャワ島などで支配を拡大する出発点となった。"},
+  {"number": 34, "word": "マタラム王国", "meaning": "ジャワ島の王国。オランダ東インド会社との抗争に敗れ、18世紀半ばにはジャワ島の大部分がオランダの支配下に入った。"},
+  {"number": 35, "word": "ジャワ戦争", "meaning": "1825〜1830年、ジャワ島で起きた戦争。戦後、オランダは総督ファン=デン=ボスのもとで強制栽培制度を導入した。"},
+  {"number": 36, "word": "強制栽培制度", "meaning": "1830〜33年、オランダ領東インドで導入された制度。現地農民に輸出向け作物の栽培を強制し、植民地収入を増やした。"},
+  {"number": 37, "word": "ファン=デン=ボス", "meaning": "1830〜33年にオランダ領東インド総督を務め、強制栽培制度を導入した人物。"},
+  {"number": 38, "word": "スペイン領フィリピン", "meaning": "スペインがマニラを拠点に支配した地域。カトリック化を進め、中国貿易で利益を得たほか、19世紀にはサトウキビやタバコなどの商品作物の栽培を強制した。"},
+  {"number": 39, "word": "海峡植民地", "meaning": "ペナン・マラッカ・シンガポールを基盤に、イギリスが1826年に形成した植民地。マレー方面の海上交通を押さえた。"},
+  {"number": 40, "word": "マレー連合州", "meaning": "1895年に成立した、イギリスのマレー半島における支配枠組み。海峡植民地の港湾支配と合わせてイギリスの影響力を強めた。"},
+  {"number": 41, "word": "コンバウン朝", "meaning": "ビルマの王朝。イギリスとの戦争を経て勢力を失い、ビルマは1886年にイギリス領インドへ編入された。"},
+  {"number": 42, "word": "ビルマ戦争", "meaning": "1824〜26年、1852〜53年、1885〜86年に起きたイギリスとビルマの戦争。最終的にビルマは併合され、1886年にインドへ編入された。"},
+  {"number": 43, "word": "阮朝", "meaning": "1802年に成立したベトナムの王朝。ピニョーの支援を受けた阮福映が統一を進めたが、19世紀にはフランスの軍事介入を受けた。"},
+  {"number": 44, "word": "サイゴン条約", "meaning": "1862年、フランスと阮朝ベトナムの間で結ばれた条約。フランスはコーチシナ東部を獲得した。"},
+  {"number": 45, "word": "清仏戦争", "meaning": "1884〜1885年、清とフランスの戦争。清は敗れ、1885年の天津条約でフランスのベトナム支配を認めることになった。"},
+  {"number": 46, "word": "仏領インドシナ連邦", "meaning": "1887年成立。コーチシナ・アンナン・トンキン・カンボジアなどを含むフランスの植民地行政単位。1893年にラオスが保護国化され、1899年に編入された。"},
+  {"number": 47, "word": "チャクリ朝", "meaning": "1782年に成立したタイの王朝。イギリスとフランスの勢力の間で外交上の均衡を保ち、独立維持の基盤となった。"},
+  {"number": 48, "word": "チュラロンコン王（ラーマ5世）", "meaning": "タイの王。軍事・行政・司法などの近代化を進め、列強間の均衡を利用してタイの独立を維持した。"},
+  {"number": 49, "word": "ベーリング", "meaning": "ピョートル1世の命令でカムチャツカ半島・アラスカ方面の探検を行った人物。ロシアの東方進出と太平洋への関心を示す。"},
+  {"number": 50, "word": "ムラヴィヨフ", "meaning": "1847年に東シベリア総督となり、アムール川方面へのロシア進出を推進した人物。"},
+  {"number": 51, "word": "アイグン条約", "meaning": "1858年、清とロシアの間で結ばれた条約。ロシアはアムール川北岸を獲得し、極東で領土を拡大した。"},
+  {"number": 52, "word": "北京条約（1860年）", "meaning": "アロー戦争後の1860年に清と列強の間で結ばれた条約。九竜半島南部の割譲、開港、外交・布教上の権益拡大などを認めさせた。"},
+  {"number": 53, "word": "ウラジヴォストーク", "meaning": "ロシアが沿海州に建設した太平洋進出の拠点。1860年の北京条約で獲得したウスリー地方と結びつく。"},
+  {"number": 54, "word": "ブハラ・ヒヴァ・コーカンドの三ハン国", "meaning": "19世紀半ばの中央アジアに存在したウズベク系のハン国。ロシアが勢力を拡大する対象となった。"},
+  {"number": 55, "word": "イリ条約", "meaning": "1881年に結ばれた条約としてプリントに記載。新疆・イリ地方をめぐるロシアの進出・清との関係調整に関連する。細かな条項は資料本文に詳述されていない。"},
+  {"number": 56, "word": "白蓮教徒の乱", "meaning": "1796〜1804年、清で宗教的秘密結社と農民が結びついて起こした反乱。官僚腐敗・重税・食糧不足などによる社会不安を背景とした。"},
+  {"number": 57, "word": "三角貿易", "meaning": "19世紀の英・インド・清を結ぶ貿易構造。イギリスの工業製品がインドへ、インド産アヘンが清へ、清の茶がイギリスへ流れた。"},
+  {"number": 58, "word": "林則徐", "meaning": "清の官僚。アヘンの流入と銀流出を抑えるため、アヘンの没収・廃棄などを進め、アヘン戦争の直接の契機となった。"},
+  {"number": 59, "word": "アヘン戦争", "meaning": "1840〜1842年、清とイギリスの戦争。林則徐によるアヘン取締りをきっかけにイギリスが軍事行動を起こし、清の敗北で南京条約が結ばれた。"},
+  {"number": 60, "word": "南京条約", "meaning": "1842年、アヘン戦争後に清とイギリスが結んだ条約。広州・厦門・福州・寧波・上海の5港開港、香港島割譲、賠償金などを定めた。"},
+  {"number": 61, "word": "虎門寨追加条約", "meaning": "1843年、南京条約に追加して清とイギリスが結んだ条約。治外法権などの権益を追加した。"},
+  {"number": 62, "word": "望厦条約", "meaning": "1844年、清とアメリカの間で結ばれた条約。アメリカが清における条約上の権益を得た。"},
+  {"number": 63, "word": "黄埔条約", "meaning": "1844年、清とフランスの間で結ばれた条約。フランスが清における条約上の権益を得た。"},
+  {"number": 64, "word": "アロー戦争", "meaning": "1856〜1860年、イギリス・フランスが清と戦った戦争。北京条約によって開港・外交・布教上の権益がさらに拡大した。"},
+  {"number": 65, "word": "総理各国事務衙門", "meaning": "1861年、清が設置した外交機関。アロー戦争後の対外交渉を担うために設けられた。"},
+  {"number": 66, "word": "洪秀全", "meaning": "太平天国の指導者。キリスト教的結社である上帝会を組織し、1851年に広西省で挙兵した。"},
+  {"number": 67, "word": "上帝会", "meaning": "洪秀全が組織したキリスト教的結社。太平天国の挙兵を支える組織となった。"},
+  {"number": 68, "word": "滅満興漢", "meaning": "太平天国が掲げた民族主義的スローガン。満州人支配を打倒し、漢人を興すという主張を表す。プリントの空欄に対する標準用語補完。"},
+  {"number": 69, "word": "天朝田畝制度", "meaning": "太平天国の土地均分構想を示す制度名。プリントは「土地の均分」と記すが、制度名の欄は空欄のため標準用語で補った。"},
+  {"number": 70, "word": "湘軍", "meaning": "曽国藩が組織した地方軍。太平天国の鎮圧に活躍した。"},
+  {"number": 71, "word": "淮軍", "meaning": "李鴻章が組織した地方軍。太平天国の鎮圧に参加した。"},
+  {"number": 72, "word": "楚軍", "meaning": "左宗棠が組織した地方軍。太平天国の鎮圧に関わった。"},
+  {"number": 73, "word": "常勝軍", "meaning": "ウォード・ゴードンら外国人が率いた清朝側の軍隊。太平天国の鎮圧に協力した。"},
+  {"number": 74, "word": "洋務運動", "meaning": "曽国藩・李鴻章・左宗棠らの漢人官僚が推進した改革。外国との和平や西洋技術の導入で富国強兵と経済再建を目指した。"},
+  {"number": 75, "word": "同治中興", "meaning": "洋務運動の時期に清が迎えた一時的な安定期。地方軍を率いた漢人官僚らが再建を進めた。"},
+  {"number": 76, "word": "中体西用", "meaning": "中国の伝統的な政治・社会を基本とし、西洋の技術・軍事力を取り入れる考え方。洋務運動の理念で、政治体制の全面改革には至らなかった。"},
+  {"number": 77, "word": "日米和親条約", "meaning": "1854年、ペリー来航を受けて日本とアメリカが結んだ条約。下田・箱館を開港した。"},
+  {"number": 78, "word": "日米修好通商条約", "meaning": "1858年に日本とアメリカが結び、イギリス・フランス・ロシアなども追随した通商条約。不平等条約で、領事裁判権の承認や関税自主権の放棄を含んだ。"},
+  {"number": 79, "word": "領事裁判権", "meaning": "外国人が居住国の裁判所ではなく、自国領事の裁判を受ける権利。不平等条約で日本が認めた。"},
+  {"number": 80, "word": "関税自主権", "meaning": "輸入品にかける関税率を自国で決める権利。日本は1858年の日米修好通商条約などでこれを制限された。"},
+  {"number": 81, "word": "アムール川", "meaning": "ロシアと清の境界をめぐる重要河川。1858年のアイグン条約でロシアは北岸を獲得した。"},
+  {"number": 82, "word": "コーチシナ", "meaning": "ベトナム南部の地域。フランスは1862年のサイゴン条約で東部を獲得し、1867年には全域を支配した。"},
+  {"number": 83, "word": "マニラ", "meaning": "スペイン領フィリピンの拠点となった都市。16世紀後半からカトリック化と中国貿易の中心地となった。"},
+  {"number": 84, "word": "シンガポール", "meaning": "イギリスが支配したマレー方面の港湾拠点。ペナン・マラッカとともに海峡植民地を構成した。"},
+  {"number": 85, "word": "プラッシー", "meaning": "ベンガル地方の地名。1757年の戦いで東インド会社が勝利し、インド支配拡大の起点となった。"},
+  {"number": 86, "word": "九竜半島南部", "meaning": "1860年の北京条約でイギリスに割譲された地域。清の主権がさらに制限されたことを示す。"},
+  {"number": 87, "word": "アヘン", "meaning": "ケシから作られる麻薬性物質。イギリスがインド産アヘンを清へ輸出したことで銀流出と社会問題が深刻化し、アヘン戦争の背景となった。"},
+  {"number": 88, "word": "朝貢貿易", "meaning": "中国皇帝を中心とした外交秩序のもとで、周辺国が朝貢し、交易を行う仕組み。清とヨーロッパ諸国の貿易要求の違いを理解する手がかりとなる。"},
+  {"number": 89, "word": "商品作物", "meaning": "輸出・販売を目的として栽培する農作物。フィリピンのサトウキビ・タバコ、インドの藍などは植民地経済に組み込まれた。"},
+  {"number": 90, "word": "分割統治", "meaning": "植民地支配者が地域・集団を分け、統治を容易にする方法。プリントではインドの藩王国を含む支配体制と関連づけられている。"},
+  {"number": 91, "word": "不平等条約", "meaning": "一方の国に領事裁判権や関税自主権の制限など不利な条件を課す条約。清と日本の開国後の条約で重要となる。"},
+  {"number": 92, "word": "保護国", "meaning": "外交・軍事などの重要な権限を他国に制限された国・地域。フランス領インドシナやアフガニスタンに関するプリントの説明で使われる。"},
+  {"number": 93, "word": "ウスリー地方", "meaning": "1860年の北京条約でロシアが清から獲得した極東地域。沿海州と太平洋進出の基盤となった。"},
+  {"number": 94, "word": "アラスカ", "meaning": "ベーリングらが探検した北太平洋・北米北西部の地域。ロシアの18世紀の東方進出に関係する。"},
+  {"number": 95, "word": "1602年", "meaning": "オランダ東インド会社（VOC）設立。オランダが香辛料貿易を独占するため東インド会社を設立。ジャワ島などで商権・支配を拡大する出発点。"},
+  {"number": 96, "word": "オランダ東インド会社（VOC）設立", "meaning": "1602年。オランダが香辛料貿易を独占するため東インド会社を設立。ジャワ島などで商権・支配を拡大する出発点。"},
+  {"number": 97, "word": "1623年", "meaning": "アンボイナ事件。事件後、イギリス東インド会社はインド経営に重点を置くようになる。"},
+  {"number": 98, "word": "アンボイナ事件", "meaning": "1623年。事件後、イギリス東インド会社はインド経営に重点を置くようになる。"},
+  {"number": 99, "word": "1683年", "meaning": "第2次ウィーン包囲の失敗。オスマン帝国がウィーン攻略に失敗し、ヨーロッパ方面での後退を示した。"},
+  {"number": 100, "word": "第2次ウィーン包囲の失敗", "meaning": "1683年。オスマン帝国がウィーン攻略に失敗し、ヨーロッパ方面での後退を示した。"},
+  {"number": 101, "word": "1699年", "meaning": "カルロヴィッツ条約。オスマン帝国がハンガリーなどをオーストリアに割譲した。"},
+  {"number": 102, "word": "カルロヴィッツ条約", "meaning": "1699年。オスマン帝国がハンガリーなどをオーストリアに割譲した。"},
+  {"number": 103, "word": "1744〜1763年", "meaning": "カルナータカ戦争。南インドでイギリスとフランスが争い、イギリスの支配拡大につながった。"},
+  {"number": 104, "word": "カルナータカ戦争", "meaning": "1744〜1763年。南インドでイギリスとフランスが争い、イギリスの支配拡大につながった。"},
+  {"number": 105, "word": "1757年", "meaning": "プラッシーの戦い。イギリス東インド会社がフランス側と結んだベンガル勢力を破り、ベンガルで優位を確立。"},
+  {"number": 106, "word": "プラッシーの戦い", "meaning": "1757年。イギリス東インド会社がフランス側と結んだベンガル勢力を破り、ベンガルで優位を確立。"},
+  {"number": 107, "word": "1767〜1799年", "meaning": "マイソール戦争。東インド会社が南インドのマイソール王国を破り、支配を拡大した。"},
+  {"number": 108, "word": "マイソール戦争", "meaning": "1767〜1799年。東インド会社が南インドのマイソール王国を破り、支配を拡大した。"},
+  {"number": 109, "word": "1775〜1818年", "meaning": "マラーター戦争。3回の戦争を通じて東インド会社が西インドへの支配を広げた。"},
+  {"number": 110, "word": "マラーター戦争", "meaning": "1775〜1818年。3回の戦争を通じて東インド会社が西インドへの支配を広げた。"},
+  {"number": 111, "word": "1782年", "meaning": "チャクリ朝成立。タイでチャクリ朝が成立。後のチュラロンコン王の改革と独立維持の基盤となる。"},
+  {"number": 112, "word": "チャクリ朝成立", "meaning": "1782年。タイでチャクリ朝が成立。後のチュラロンコン王の改革と独立維持の基盤となる。"},
+  {"number": 113, "word": "1796〜1804年", "meaning": "白蓮教徒の乱。宗教的秘密結社と農民が結びついた反乱。官僚腐敗・重税・食糧不足などの社会不安を背景とする。"},
+  {"number": 114, "word": "白蓮教徒の乱", "meaning": "1796〜1804年。宗教的秘密結社と農民が結びついた反乱。官僚腐敗・重税・食糧不足などの社会不安を背景とする。"},
+  {"number": 115, "word": "1805年", "meaning": "ムハンマド=アリーがエジプトで実権を掌握。ナポレオン遠征後の混乱のなかで軍人ムハンマド=アリーが実権を握り、近代化改革を進めた。"},
+  {"number": 116, "word": "ムハンマド=アリーがエジプトで実権を掌握", "meaning": "1805年。ナポレオン遠征後の混乱のなかで軍人ムハンマド=アリーが実権を握り、近代化改革を進めた。"},
+  {"number": 117, "word": "1813年", "meaning": "東インド会社特許状法。東インド会社のインド貿易独占を廃止（プリントでは茶を除くと注記）。"},
+  {"number": 118, "word": "東インド会社特許状法", "meaning": "1813年。東インド会社のインド貿易独占を廃止（プリントでは茶を除くと注記）。"},
+  {"number": 119, "word": "1818年", "meaning": "ワッハーブ王国滅亡。ムハンマド=アリーの軍がアラビア半島のワッハーブ王国を滅ぼした。"},
+  {"number": 120, "word": "ワッハーブ王国滅亡", "meaning": "1818年。ムハンマド=アリーの軍がアラビア半島のワッハーブ王国を滅ぼした。"},
+  {"number": 121, "word": "1824〜1826年", "meaning": "第1次ビルマ戦争。イギリスとビルマの戦争。ビルマ戦争はその後も続き、最終的にビルマ併合へ向かう。"},
+  {"number": 122, "word": "第1次ビルマ戦争", "meaning": "1824〜1826年。イギリスとビルマの戦争。ビルマ戦争はその後も続き、最終的にビルマ併合へ向かう。"},
+  {"number": 123, "word": "1825〜1830年", "meaning": "ジャワ戦争。ジャワ島で起きた戦争。戦後、オランダは強制栽培制度を導入した。"},
+  {"number": 124, "word": "ジャワ戦争", "meaning": "1825〜1830年。ジャワ島で起きた戦争。戦後、オランダは強制栽培制度を導入した。"},
+  {"number": 125, "word": "1826年", "meaning": "海峡植民地形成。イギリスがペナン・マラッカ・シンガポールを結び、海峡植民地を形成した。"},
+  {"number": 126, "word": "海峡植民地形成", "meaning": "1826年。イギリスがペナン・マラッカ・シンガポールを結び、海峡植民地を形成した。"},
+  {"number": 127, "word": "1828年", "meaning": "トルコマンチャーイ条約。イランは東アルメニアなどを割譲し、ロシアに治外法権を認めた。"},
+  {"number": 128, "word": "トルコマンチャーイ条約", "meaning": "1828年。イランは東アルメニアなどを割譲し、ロシアに治外法権を認めた。"},
+  {"number": 129, "word": "1830〜1833年", "meaning": "強制栽培制度の導入。ファン=デン=ボスのもとでオランダ領東インドに導入。農民に輸出向け作物を栽培させた。"},
+  {"number": 130, "word": "強制栽培制度の導入", "meaning": "1830〜1833年。ファン=デン=ボスのもとでオランダ領東インドに導入。農民に輸出向け作物を栽培させた。"},
+  {"number": 131, "word": "1831〜1833年", "meaning": "第1次エジプト・オスマン戦争。エジプトとオスマン帝国の間で起きた戦争。ムハンマド=アリー家の世襲支配をめぐる再編につながる。"},
+  {"number": 132, "word": "第1次エジプト・オスマン戦争", "meaning": "1831〜1833年。エジプトとオスマン帝国の間で起きた戦争。ムハンマド=アリー家の世襲支配をめぐる再編につながる。"},
+  {"number": 133, "word": "1833年", "meaning": "東インド会社特許状法。東インド会社の領土を国王に委ね、会社の商業活動を停止する方向を定めた。"},
+  {"number": 134, "word": "東インド会社特許状法", "meaning": "1833年。東インド会社の領土を国王に委ね、会社の商業活動を停止する方向を定めた。"},
+  {"number": 135, "word": "1834年", "meaning": "東インド会社の商業活動停止。会社が商業活動を停止し、インドの統治機関としての性格が明確になった。"},
+  {"number": 136, "word": "東インド会社の商業活動停止", "meaning": "1834年。会社が商業活動を停止し、インドの統治機関としての性格が明確になった。"},
+  {"number": 137, "word": "1838〜1842年", "meaning": "第1次アフガン戦争。イギリスがアフガニスタンに介入した対英戦争の一つ。ロシアの南下を警戒するイギリスの政策と関係する。"},
+  {"number": 138, "word": "第1次アフガン戦争", "meaning": "1838〜1842年。イギリスがアフガニスタンに介入した対英戦争の一つ。ロシアの南下を警戒するイギリスの政策と関係する。"},
+  {"number": 139, "word": "1839〜1876年", "meaning": "タンジマート。オスマン帝国の西欧化改革。司法・行政・財政・軍事などを改め、近代化を図った。"},
+  {"number": 140, "word": "タンジマート", "meaning": "1839〜1876年。オスマン帝国の西欧化改革。司法・行政・財政・軍事などを改め、近代化を図った。"},
+  {"number": 141, "word": "1839〜1840年", "meaning": "第2次エジプト・オスマン戦争。エジプトとオスマン帝国の再度の戦争。エジプトの世襲支配をめぐる関係が再編された。"},
+  {"number": 142, "word": "第2次エジプト・オスマン戦争", "meaning": "1839〜1840年。エジプトとオスマン帝国の再度の戦争。エジプトの世襲支配をめぐる関係が再編された。"},
+  {"number": 143, "word": "1840〜1842年", "meaning": "アヘン戦争。林則徐によるアヘン取締りをきっかけにイギリスが軍事行動を起こし、清が敗北した。"},
+  {"number": 144, "word": "アヘン戦争", "meaning": "1840〜1842年。林則徐によるアヘン取締りをきっかけにイギリスが軍事行動を起こし、清が敗北した。"},
+  {"number": 145, "word": "1842年", "meaning": "南京条約。広州・厦門・福州・寧波・上海の5港開港、香港島割譲、賠償金などを定めた。"},
+  {"number": 146, "word": "南京条約", "meaning": "1842年。広州・厦門・福州・寧波・上海の5港開港、香港島割譲、賠償金などを定めた。"},
+  {"number": 147, "word": "1843年", "meaning": "虎門寨追加条約。南京条約に追加して治外法権などの権益を認めた。"},
+  {"number": 148, "word": "虎門寨追加条約", "meaning": "1843年。南京条約に追加して治外法権などの権益を認めた。"},
+  {"number": 149, "word": "1844年", "meaning": "望厦条約・黄埔条約。清がアメリカと望厦条約、フランスと黄埔条約を締結し、両国も条約上の権益を得た。"},
+  {"number": 150, "word": "望厦条約・黄埔条約", "meaning": "1844年。清がアメリカと望厦条約、フランスと黄埔条約を締結し、両国も条約上の権益を得た。"},
+  {"number": 151, "word": "1845〜1849年", "meaning": "シク戦争。東インド会社がインド北西部でシク勢力と戦い、支配を拡大した。"},
+  {"number": 152, "word": "シク戦争", "meaning": "1845〜1849年。東インド会社がインド北西部でシク勢力と戦い、支配を拡大した。"},
+  {"number": 153, "word": "1847年", "meaning": "ムラヴィヨフが東シベリア総督に就任。ムラヴィヨフが東シベリア総督となり、アムール川方面へのロシア進出が進む。"},
+  {"number": 154, "word": "ムラヴィヨフが東シベリア総督に就任", "meaning": "1847年。ムラヴィヨフが東シベリア総督となり、アムール川方面へのロシア進出が進む。"},
+  {"number": 155, "word": "1848〜1850年", "meaning": "バーブ教徒の反乱。農民を中心とする宗教運動。外国勢力の介入や政府への反発を含んだが、鎮圧された。"},
+  {"number": 156, "word": "バーブ教徒の反乱", "meaning": "1848〜1850年。農民を中心とする宗教運動。外国勢力の介入や政府への反発を含んだが、鎮圧された。"},
+  {"number": 157, "word": "1851年", "meaning": "太平天国の挙兵。洪秀全が上帝会を組織し、広西省で挙兵。南京を天京と改称して都とした。"},
+  {"number": 158, "word": "太平天国の挙兵", "meaning": "1851年。洪秀全が上帝会を組織し、広西省で挙兵。南京を天京と改称して都とした。"},
+  {"number": 159, "word": "1854年", "meaning": "日米和親条約。ペリー来航後、日本がアメリカと締結。下田・箱館を開港した。"},
+  {"number": 160, "word": "日米和親条約", "meaning": "1854年。ペリー来航後、日本がアメリカと締結。下田・箱館を開港した。"},
+  {"number": 161, "word": "1856〜1860年", "meaning": "アロー戦争。イギリス・フランスが清と戦い、北京条約で開港・外交・布教上の権益を拡大した。"},
+  {"number": 162, "word": "アロー戦争", "meaning": "1856〜1860年。イギリス・フランスが清と戦い、北京条約で開港・外交・布教上の権益を拡大した。"},
+  {"number": 163, "word": "1857〜1859年", "meaning": "インド大反乱（セポイの反乱）。東インド会社のインド人傭兵の反乱が、大土地所有者や農民にも広がった。ムガル皇帝の復権が掲げられた。"},
+  {"number": 164, "word": "インド大反乱（セポイの反乱）", "meaning": "1857〜1859年。東インド会社のインド人傭兵の反乱が、大土地所有者や農民にも広がった。ムガル皇帝の復権が掲げられた。"},
+  {"number": 165, "word": "1858年", "meaning": "アイグン条約。ロシアがアムール川北岸を獲得した条約。極東でのロシア領土拡大を示す。"},
+  {"number": 166, "word": "アイグン条約", "meaning": "1858年。ロシアがアムール川北岸を獲得した条約。極東でのロシア領土拡大を示す。"},
+  {"number": 167, "word": "1858年", "meaning": "東インド会社解散・ムガル帝国滅亡。インド大反乱の鎮圧後、東インド会社は解散し、ムガル帝国の統治が終わった。"},
+  {"number": 168, "word": "東インド会社解散・ムガル帝国滅亡", "meaning": "1858年。インド大反乱の鎮圧後、東インド会社は解散し、ムガル帝国の統治が終わった。"},
+  {"number": 169, "word": "1860年", "meaning": "北京条約（清と列強）。アロー戦争後に結ばれ、九竜半島南部割譲、開港場増加、外国人の中国内旅行、布教などを認めた。"},
+  {"number": 170, "word": "北京条約（清と列強）", "meaning": "1860年。アロー戦争後に結ばれ、九竜半島南部割譲、開港場増加、外国人の中国内旅行、布教などを認めた。"},
+  {"number": 171, "word": "1860年", "meaning": "北京条約によるロシアのウスリー地方獲得。清からウスリー地方を獲得し、沿海州にウラジヴォストークを建設した。"},
+  {"number": 172, "word": "北京条約によるロシアのウスリー地方獲得", "meaning": "1860年。清からウスリー地方を獲得し、沿海州にウラジヴォストークを建設した。"},
+  {"number": 173, "word": "1861年", "meaning": "総理各国事務衙門設置。清が対外交渉を担う機関を設置した。北京条約後の外交関係への対応である。"},
+  {"number": 174, "word": "総理各国事務衙門設置", "meaning": "1861年。清が対外交渉を担う機関を設置した。北京条約後の外交関係への対応である。"},
+  {"number": 175, "word": "1862年", "meaning": "サイゴン条約。フランスがコーチシナ東部を獲得した。フランス領インドシナ形成の一段階。"},
+  {"number": 176, "word": "サイゴン条約", "meaning": "1862年。フランスがコーチシナ東部を獲得した。フランス領インドシナ形成の一段階。"},
+  {"number": 177, "word": "1863年", "meaning": "カンボジア保護国化。フランスがカンボジアを保護国化した。"},
+  {"number": 178, "word": "カンボジア保護国化", "meaning": "1863年。フランスがカンボジアを保護国化した。"},
+  {"number": 179, "word": "1864年", "meaning": "太平天国滅亡。内紛や新政策実施の失敗で支持を失い、曽国藩らの地方軍と外国人部隊の協力で鎮圧された。"},
+  {"number": 180, "word": "太平天国滅亡", "meaning": "1864年。内紛や新政策実施の失敗で支持を失い、曽国藩らの地方軍と外国人部隊の協力で鎮圧された。"},
+  {"number": 181, "word": "1869年", "meaning": "スエズ運河開通。レセップスが建設を進めたスエズ運河が開通。欧亜航路の要衝となった。"},
+  {"number": 182, "word": "スエズ運河開通", "meaning": "1869年。レセップスが建設を進めたスエズ運河が開通。欧亜航路の要衝となった。"},
+  {"number": 183, "word": "1875年", "meaning": "イギリスがスエズ運河株を取得。エジプトが抱えた財政難のなかで、イギリスが運河株を取得した。"},
+  {"number": 184, "word": "イギリスがスエズ運河株を取得", "meaning": "1875年。エジプトが抱えた財政難のなかで、イギリスが運河株を取得した。"},
+  {"number": 185, "word": "1876年", "meaning": "オスマン帝国憲法発布。オスマン帝国最初の憲法。二院制議会・大臣責任制などを定めた。"},
+  {"number": 186, "word": "オスマン帝国憲法発布", "meaning": "1876年。オスマン帝国最初の憲法。二院制議会・大臣責任制などを定めた。"},
+  {"number": 187, "word": "1877年", "meaning": "インド帝国成立。インドがイギリス政府の直接支配下に置かれ、ヴィクトリア女王が皇帝を兼ねた。"},
+  {"number": 188, "word": "インド帝国成立", "meaning": "1877年。インドがイギリス政府の直接支配下に置かれ、ヴィクトリア女王が皇帝を兼ねた。"},
+  {"number": 189, "word": "1878〜1880年", "meaning": "第2次アフガン戦争。対英戦争の一つ。プリントでは、この戦争の結果アフガニスタンがイギリスの保護下に置かれたと整理される。"},
+  {"number": 190, "word": "第2次アフガン戦争", "meaning": "1878〜1880年。対英戦争の一つ。プリントでは、この戦争の結果アフガニスタンがイギリスの保護下に置かれたと整理される。"},
+  {"number": 191, "word": "1881〜1882年", "meaning": "ウラービー運動。財政難と外国勢力への不満を背景とする運動。鎮圧後にイギリス軍がエジプトを占領した。"},
+  {"number": 192, "word": "ウラービー運動", "meaning": "1881〜1882年。財政難と外国勢力への不満を背景とする運動。鎮圧後にイギリス軍がエジプトを占領した。"},
+  {"number": 193, "word": "1881年", "meaning": "イリ条約。プリントに1881年の締結として記載。新疆・イリ地方をめぐるロシアの進出と関連づけられる。条約の詳細な条項は資料で詳述されない。"},
+  {"number": 194, "word": "イリ条約", "meaning": "1881年。プリントに1881年の締結として記載。新疆・イリ地方をめぐるロシアの進出と関連づけられる。条約の詳細な条項は資料で詳述されない。"},
+  {"number": 195, "word": "1884〜1885年", "meaning": "清仏戦争。清とフランスが戦い、清はベトナムにおけるフランスの支配を認める方向へ進んだ。"},
+  {"number": 196, "word": "清仏戦争", "meaning": "1884〜1885年。清とフランスが戦い、清はベトナムにおけるフランスの支配を認める方向へ進んだ。"},
+  {"number": 197, "word": "1885年", "meaning": "天津条約（清仏）。清がフランスのベトナム支配を認めた条約。"},
+  {"number": 198, "word": "天津条約（清仏）", "meaning": "1885年。清がフランスのベトナム支配を認めた条約。"},
+  {"number": 199, "word": "1886年", "meaning": "ビルマのインド編入。ビルマがイギリスに併合され、インドへ編入された。"},
+  {"number": 200, "word": "ビルマのインド編入", "meaning": "1886年。ビルマがイギリスに併合され、インドへ編入された。"},
+  {"number": 201, "word": "1887年", "meaning": "仏領インドシナ連邦成立。コーチシナ・アンナン・トンキン・カンボジアなどからなるフランスの植民地連邦が成立。"},
+  {"number": 202, "word": "仏領インドシナ連邦成立", "meaning": "1887年。コーチシナ・アンナン・トンキン・カンボジアなどからなるフランスの植民地連邦が成立。"},
+  {"number": 203, "word": "1893年", "meaning": "ラオス保護国化。フランスがラオスを保護国とした。1899年に仏領インドシナ連邦へ編入された。"},
+  {"number": 204, "word": "ラオス保護国化", "meaning": "1893年。フランスがラオスを保護国とした。1899年に仏領インドシナ連邦へ編入された。"},
+  {"number": 205, "word": "1895年", "meaning": "マレー連合州成立。イギリスがマレー半島でマレー連合州を成立させた。"},
+  {"number": 206, "word": "マレー連合州成立", "meaning": "1895年。イギリスがマレー半島でマレー連合州を成立させた。"},
+  {"number": 207, "word": "1904年", "meaning": "アチェ王国滅亡。オランダがスマトラ島のアチェ王国を滅ぼし、オランダ領東インドへ編入した。"},
+  {"number": 208, "word": "アチェ王国滅亡", "meaning": "1904年。オランダがスマトラ島のアチェ王国を滅ぼし、オランダ領東インドへ編入した。"},
+  {"number": 209, "word": "1919年", "meaning": "第3次アフガン戦争。プリントに第3次対英戦争の年代として記載。結果や条約の詳細は資料には示されていない。"},
+  {"number": 210, "word": "第3次アフガン戦争", "meaning": "1919年。プリントに第3次対英戦争の年代として記載。結果や条約の詳細は資料には示されていない。"}
+];
+/* ===== DATA_END ===== */
+
+const BY_NUM = {};
+WORDS.forEach(w => { BY_NUM[w.number] = w; });
+const SORTED = WORDS.map(w => w.number).sort((a,b)=>a-b);
+const BLANK = "＿＿＿＿＿";
+const MODE_INFO = {
+  normal:  {label:"通常カード（意味→答え）", sub:"意味を見てスペル・用語を答える"},
+  reverse: {label:"逆モード（単語→意味）",   sub:"単語を見て意味を答える"},
+  cloze:   {label:"例文穴埋めカード",         sub:"頭文字＋意味＋例文"}
+};
+
+/* ---------- 間違い単語リストの保存 ---------- */
+let memWrong = [];
+let storageOk = true;
+function loadWrong(){
+  try{
+    const raw = localStorage.getItem(CONFIG.storageKey);
+    if(raw){
+      const arr = JSON.parse(raw);
+      if(Array.isArray(arr)){
+        const seen = new Set();
+        memWrong = arr.filter(n => BY_NUM[n] && !seen.has(n) && seen.add(n));
+      }
+    }
+  }catch(e){ storageOk = false; }
+}
+function saveWrong(list){
+  memWrong = list.slice();
+  try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(memWrong)); }
+  catch(e){ storageOk = false; updateSetup(); }
+}
+function addWrong(n){
+  if(!memWrong.includes(n)) saveWrong(memWrong.concat(n).sort((a,b)=>a-b));
+}
+function removeWrong(n){
+  if(memWrong.includes(n)) saveWrong(memWrong.filter(x => x !== n));
+}
+
+/* ---------- ユーティリティ ---------- */
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function findTarget(w){
+  if(!w.example || !w.targetInExample) return null;
+  const t = w.targetInExample;
+  const re = new RegExp("(^|[^A-Za-z])(" + escRe(t) + ")(?![A-Za-z])");
+  const m = re.exec(w.example);
+  if(m) return { start: m.index + m[1].length, end: m.index + m[1].length + t.length };
+  const i = w.example.indexOf(t);
+  return i >= 0 ? { start:i, end:i + t.length } : null;
+}
+function maskedExample(w){
+  const p = findTarget(w);
+  if(!p) return esc(w.example || "");
+  return esc(w.example.slice(0,p.start)) + '<span aria-label="空欄">' + BLANK + '</span>' + esc(w.example.slice(p.end));
+}
+function highlightedExample(w){
+  const p = findTarget(w);
+  if(!p) return esc(w.example || "");
+  return esc(w.example.slice(0,p.start)) + "<mark>" + esc(w.example.slice(p.start,p.end)) + "</mark>" + esc(w.example.slice(p.end));
+}
+function shuffle(a){
+  const r = a.slice();
+  for(let i=r.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [r[i],r[j]] = [r[j],r[i]];
+  }
+  return r;
+}
+function getSettings(){
+  const v = name => document.querySelector('input[name="'+name+'"]:checked').value;
+  return { card:v("card"), scope:v("scope"), order:v("order") };
+}
+const LABEL = {
+  scope:{all:"全単語", wrong:"間違えた単語"},
+  order:{seq:"番号順", random:"ランダム"}
+};
+function longCls(s, n){ return s.length > n ? " long" : ""; }
+
+/* ---------- 画面切替 ---------- */
+function show(name){
+  ["setup","study","result"].forEach(id => { $(id).hidden = (id !== name); });
+  window.scrollTo(0,0);
+}
+function updateSetup(){
+  $("wrong-count").textContent = memWrong.length;
+  $("storage-note").textContent = storageOk
+    ? "間違い単語はこのブラウザに保存され、再読み込み後も残ります。"
+    : "このブラウザでは保存機能が使えないため、ページを開いている間だけ記録されます。";
+}
+function buildSetup(){
+  document.title = CONFIG.title + (CONFIG.range ? " " + CONFIG.range : "");
+  $("app-title").textContent = CONFIG.title;
+  $("app-range").textContent = CONFIG.range;
+  const first = SORTED[0], last = SORTED[SORTED.length-1];
+  $("all-sub").textContent = first + "〜" + last + "の" + WORDS.length + "語";
+  $("seq-sub").textContent = first + " → " + last;
+  $("seg-card").innerHTML = CONFIG.modes.map((m,i) =>
+    '<label><input type="radio" name="card" value="'+m+'"'+(i===0?' checked':'')+'><span>'+esc(MODE_INFO[m].label)+'<small>'+esc(MODE_INFO[m].sub)+'</small></span></label>'
+  ).join("");
+}
+
+/* ---------- 学習セッション ---------- */
+let S = null;
+function buildQueue(settings){
+  let nums = settings.scope === "all" ? SORTED.slice() : memWrong.slice();
+  nums = Array.from(new Set(nums)).sort((a,b)=>a-b);
+  if(settings.order === "random") nums = shuffle(nums);
+  return nums;
+}
+function startSession(settings){
+  const queue = buildQueue(settings);
+  if(settings.scope === "wrong" && queue.length === 0){
+    $("setup-msg").textContent = "現在、間違えた単語はありません";
+    show("setup");
+    return false;
+  }
+  $("setup-msg").textContent = "";
+  S = { settings, queue, idx:0, ok:0, ng:0, revealed:false, answered:null };
+  show("study");
+  renderStudy();
+  return true;
+}
+
+function renderStudy(){
+  const st = S.settings, total = S.queue.length;
+  const w = BY_NUM[S.queue[S.idx]];
+  $("meta").innerHTML = [MODE_INFO[st.card].label, LABEL.scope[st.scope], LABEL.order[st.order]]
+    .map(t => '<span class="tag">' + esc(t) + '</span>').join("");
+  $("progress-text").textContent = (S.idx + 1) + " / " + total;
+  $("stat-ok").textContent = "正解 " + S.ok;
+  $("stat-ng").textContent = "間違い " + S.ng;
+  const pct = Math.round(S.idx / total * 100);
+  $("bar-fill").style.width = pct + "%";
+  $("bar").setAttribute("aria-valuenow", pct);
+
+  const card = $("card");
+  card.className = "card" + (S.revealed ? " back" : "") + (S.answered === "ok" ? " ok" : "") + (S.answered === "ng" ? " ng" : "");
+  const num = '<div class="num">No. ' + w.number + '</div>';
+  const wordHtml = '<div class="spell'+longCls(w.word,16)+'">' + esc(w.word) + '</div>';
+  const meanHtml = '<div class="meaning'+longCls(w.meaning,36)+'">' + esc(w.meaning) + '</div>';
+  let h = "";
+  if(!S.revealed){
+    h += '<span class="side">表面</span>' + num;
+    if(st.card === "reverse"){
+      h += wordHtml;
+    }else{
+      h += meanHtml;
+      if(st.card === "cloze"){
+        h += '<div class="example">' + maskedExample(w) + '</div>';
+        h += '<div class="hint">頭文字：' + esc(w.word.charAt(0)) + '</div>';
+      }
+    }
+  }else{
+    h += '<span class="side">裏面</span>' + num;
+    if(st.card === "reverse"){
+      h += meanHtml;
+      h += '<div class="meaning" style="font-size:1rem;color:var(--muted)">' + esc(w.word) + '</div>';
+    }else{
+      h += wordHtml;
+      h += '<div class="meaning'+longCls(w.meaning,36)+'" style="font-size:1.1rem">' + esc(w.meaning) + '</div>';
+    }
+    if(w.example) h += '<div class="example">' + highlightedExample(w) + '</div>';
+    if(S.answered === "ok") h += '<div class="verdict" style="color:var(--ok)">◯ 正解として記録しました</div>';
+    if(S.answered === "ng") h += '<div class="verdict" style="color:var(--ng)">✕ 間違いとして記録しました</div>';
+  }
+  card.innerHTML = h;
+
+  const reveal = $("btn-reveal");
+  if(S.answered){
+    reveal.disabled = true; reveal.textContent = "答えを確認済み";
+  }else if(S.revealed){
+    reveal.disabled = false; reveal.textContent = "↩ 表面に戻る";
+  }else{
+    reveal.disabled = false; reveal.textContent = "答えを見る";
+  }
+  const canAnswer = S.revealed && !S.answered;
+  $("btn-correct").disabled = !canAnswer;
+  $("btn-wrong").disabled = !canAnswer;
+}
+
+function toggleReveal(){
+  if(!S || S.answered) return;
+  S.revealed = !S.revealed;
+  renderStudy();
+}
+function answer(isOk){
+  if(!S || !S.revealed || S.answered) return;
+  const n = S.queue[S.idx];
+  if(isOk){ S.ok++; removeWrong(n); S.answered = "ok"; }
+  else { S.ng++; addWrong(n); S.answered = "ng"; }
+  nextCard();
+}
+function nextCard(){
+  if(!S || !S.answered) return;
+  if(S.idx >= S.queue.length - 1){ showResult(); return; }
+  S.idx++; S.revealed = false; S.answered = null;
+  renderStudy();
+}
+function showResult(){
+  const total = S.queue.length;
+  $("res-total").textContent = total + "語";
+  $("res-ok").textContent = S.ok + "語";
+  $("res-ng").textContent = S.ng + "語";
+  $("res-rate").textContent = "正答率 " + Math.round(S.ok / total * 100) + "%";
+  $("res-wrong").hidden = memWrong.length === 0;
+  $("res-wrong").textContent = "間違えた単語だけで挑戦する（" + memWrong.length + "語）";
+  show("result");
+}
+function goHome(){
+  updateSetup();
+  $("setup-msg").textContent = "";
+  show("setup");
+}
+
+/* ---------- 画面内の確認ダイアログ（confirm()は使わない） ---------- */
+let modalCb = null;
+function askConfirm(msg, cb){
+  $("modal-msg").textContent = msg;
+  modalCb = cb;
+  $("modal").hidden = false;
+  $("modal-yes").focus();
+}
+function closeModal(run){
+  $("modal").hidden = true;
+  const cb = modalCb; modalCb = null;
+  if(run && cb) cb();
+}
+
+/* ---------- イベント ---------- */
+$("btn-start").addEventListener("click", () => startSession(getSettings()));
+$("btn-reveal").addEventListener("click", toggleReveal);
+$("btn-correct").addEventListener("click", () => answer(true));
+$("btn-wrong").addEventListener("click", () => answer(false));
+$("modal-yes").addEventListener("click", () => closeModal(true));
+$("modal-no").addEventListener("click", () => closeModal(false));
+$("btn-restart").addEventListener("click", () => {
+  if(S) askConfirm("最初からやり直しますか？（今回の正解数・間違い数はリセットされます）", () => startSession(S.settings));
+});
+$("btn-home").addEventListener("click", goHome);
+$("res-again").addEventListener("click", () => startSession(S.settings));
+$("res-wrong").addEventListener("click", () => startSession(Object.assign({}, S.settings, { scope:"wrong" })));
+$("res-home").addEventListener("click", goHome);
+$("btn-reset-wrong").addEventListener("click", () => {
+  askConfirm("間違いリストをすべて消去します。よろしいですか？", () => {
+    saveWrong([]);
+    $("setup-msg").textContent = "";
+    updateSetup();
+  });
+});
+
+loadWrong();
+buildSetup();
+updateSetup();
+</script>
+</body>
+</html>
